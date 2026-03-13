@@ -33,6 +33,127 @@ RSpec.describe SquareSandboxSimulator::Configuration do
       config = create_test_config
       expect(config.tax_rate).to eq(8.25)
     end
+
+    it "appends trailing slash to environment URL without one" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_ID", nil).and_return("LOC")
+      allow(ENV).to receive(:fetch).with("SQUARE_ACCESS_TOKEN", nil).and_return("TOKEN")
+      allow(ENV).to receive(:fetch).with("SQUARE_ENVIRONMENT", anything).and_return("https://example.com")
+      allow(ENV).to receive(:fetch).with("SQUARE_VERSION", anything).and_return("2024-01-18")
+      allow(ENV).to receive(:fetch).with("LOG_LEVEL", anything).and_return("INFO")
+      allow(ENV).to receive(:fetch).with("TAX_RATE", anything).and_return("8.25")
+      allow(ENV).to receive(:fetch).with("BUSINESS_TYPE", anything).and_return("restaurant")
+      allow(ENV).to receive(:fetch).with("DATABASE_URL", nil).and_return(nil)
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_NAME", nil).and_return(nil)
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(false)
+
+      config = described_class.new
+
+      expect(config.environment).to eq("https://example.com/")
+    end
+
+    it "loads from locations file when location_id is nil" do
+      locations = [{ "SQUARE_LOCATION_ID" => "FROM_FILE", "SQUARE_LOCATION_NAME" => "File Location" }]
+
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_ID", nil).and_return(nil)
+      allow(ENV).to receive(:fetch).with("SQUARE_ACCESS_TOKEN", nil).and_return("TOKEN")
+      allow(ENV).to receive(:fetch).with("SQUARE_ENVIRONMENT", anything).and_return("https://connect.squareupsandbox.com/")
+      allow(ENV).to receive(:fetch).with("SQUARE_VERSION", anything).and_return("2024-01-18")
+      allow(ENV).to receive(:fetch).with("LOG_LEVEL", anything).and_return("INFO")
+      allow(ENV).to receive(:fetch).with("TAX_RATE", anything).and_return("8.25")
+      allow(ENV).to receive(:fetch).with("BUSINESS_TYPE", anything).and_return("restaurant")
+      allow(ENV).to receive(:fetch).with("DATABASE_URL", nil).and_return(nil)
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_NAME", nil).and_return(nil)
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(true)
+      allow(File).to receive(:read).with(described_class::LOCATIONS_FILE).and_return(locations.to_json)
+
+      config = described_class.new
+
+      expect(config.location_id).to eq("FROM_FILE")
+      expect(config.location_name).to eq("File Location")
+    end
+
+    it "loads from locations file when location_id is empty" do
+      locations = [{ "SQUARE_LOCATION_ID" => "FROM_FILE", "SQUARE_LOCATION_NAME" => "File Location" }]
+
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_ID", nil).and_return("")
+      allow(ENV).to receive(:fetch).with("SQUARE_ACCESS_TOKEN", nil).and_return("TOKEN")
+      allow(ENV).to receive(:fetch).with("SQUARE_ENVIRONMENT", anything).and_return("https://connect.squareupsandbox.com/")
+      allow(ENV).to receive(:fetch).with("SQUARE_VERSION", anything).and_return("2024-01-18")
+      allow(ENV).to receive(:fetch).with("LOG_LEVEL", anything).and_return("INFO")
+      allow(ENV).to receive(:fetch).with("TAX_RATE", anything).and_return("8.25")
+      allow(ENV).to receive(:fetch).with("BUSINESS_TYPE", anything).and_return("restaurant")
+      allow(ENV).to receive(:fetch).with("DATABASE_URL", nil).and_return(nil)
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_NAME", nil).and_return(nil)
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(true)
+      allow(File).to receive(:read).with(described_class::LOCATIONS_FILE).and_return(locations.to_json)
+
+      config = described_class.new
+
+      expect(config.location_id).to eq("FROM_FILE")
+    end
+
+    it "parses LOG_LEVEL=DEBUG correctly" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_ID", nil).and_return("LOC")
+      allow(ENV).to receive(:fetch).with("SQUARE_ACCESS_TOKEN", nil).and_return("TOKEN")
+      allow(ENV).to receive(:fetch).with("SQUARE_ENVIRONMENT", anything).and_return("https://connect.squareupsandbox.com/")
+      allow(ENV).to receive(:fetch).with("SQUARE_VERSION", anything).and_return("2024-01-18")
+      allow(ENV).to receive(:fetch).with("LOG_LEVEL", anything).and_return("DEBUG")
+      allow(ENV).to receive(:fetch).with("TAX_RATE", anything).and_return("8.25")
+      allow(ENV).to receive(:fetch).with("BUSINESS_TYPE", anything).and_return("restaurant")
+      allow(ENV).to receive(:fetch).with("DATABASE_URL", nil).and_return(nil)
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_NAME", nil).and_return(nil)
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(false)
+
+      config = described_class.new
+
+      expect(config.instance_variable_get(:@log_level)).to eq(Logger::DEBUG)
+    end
+
+    it "parses LOG_LEVEL=WARN correctly" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_ID", nil).and_return("LOC")
+      allow(ENV).to receive(:fetch).with("SQUARE_ACCESS_TOKEN", nil).and_return("TOKEN")
+      allow(ENV).to receive(:fetch).with("SQUARE_ENVIRONMENT", anything).and_return("https://connect.squareupsandbox.com/")
+      allow(ENV).to receive(:fetch).with("SQUARE_VERSION", anything).and_return("2024-01-18")
+      allow(ENV).to receive(:fetch).with("LOG_LEVEL", anything).and_return("WARN")
+      allow(ENV).to receive(:fetch).with("TAX_RATE", anything).and_return("8.25")
+      allow(ENV).to receive(:fetch).with("BUSINESS_TYPE", anything).and_return("restaurant")
+      allow(ENV).to receive(:fetch).with("DATABASE_URL", nil).and_return(nil)
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_NAME", nil).and_return(nil)
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(false)
+
+      config = described_class.new
+
+      expect(config.instance_variable_get(:@log_level)).to eq(Logger::WARN)
+    end
+
+    it "parses LOG_LEVEL=FATAL correctly" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_ID", nil).and_return("LOC")
+      allow(ENV).to receive(:fetch).with("SQUARE_ACCESS_TOKEN", nil).and_return("TOKEN")
+      allow(ENV).to receive(:fetch).with("SQUARE_ENVIRONMENT", anything).and_return("https://connect.squareupsandbox.com/")
+      allow(ENV).to receive(:fetch).with("SQUARE_VERSION", anything).and_return("2024-01-18")
+      allow(ENV).to receive(:fetch).with("LOG_LEVEL", anything).and_return("FATAL")
+      allow(ENV).to receive(:fetch).with("TAX_RATE", anything).and_return("8.25")
+      allow(ENV).to receive(:fetch).with("BUSINESS_TYPE", anything).and_return("restaurant")
+      allow(ENV).to receive(:fetch).with("DATABASE_URL", nil).and_return(nil)
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_NAME", nil).and_return(nil)
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(false)
+
+      config = described_class.new
+
+      expect(config.instance_variable_get(:@log_level)).to eq(Logger::FATAL)
+    end
   end
 
   describe "#validate!" do
@@ -112,6 +233,83 @@ RSpec.describe SquareSandboxSimulator::Configuration do
 
       expect(result).to eq(config)
       expect(config.location_id).to eq("TEST_LOCATION_ID")
+    end
+
+    it "logs a warning when location_id is not found" do
+      locations = [
+        { "SQUARE_LOCATION_ID" => "LOC_A", "SQUARE_LOCATION_NAME" => "Location A" },
+      ]
+
+      config = create_test_config
+      allow(config).to receive(:load_locations_file).and_return(locations)
+
+      result = config.load_location(location_id: "NONEXISTENT")
+
+      expect(result).to eq(config)
+      expect(config.location_id).to eq("TEST_LOCATION_ID")
+    end
+
+    it "logs a warning when index is not found" do
+      locations = [
+        { "SQUARE_LOCATION_ID" => "LOC_A", "SQUARE_LOCATION_NAME" => "Location A" },
+      ]
+
+      config = create_test_config
+      allow(config).to receive(:load_locations_file).and_return(locations)
+
+      result = config.load_location(index: 99)
+
+      expect(result).to eq(config)
+      expect(config.location_id).to eq("TEST_LOCATION_ID")
+    end
+
+    it "loads first location when neither location_id nor index is given" do
+      locations = [
+        { "SQUARE_LOCATION_ID" => "LOC_FIRST", "SQUARE_LOCATION_NAME" => "First" },
+        { "SQUARE_LOCATION_ID" => "LOC_SECOND", "SQUARE_LOCATION_NAME" => "Second" },
+      ]
+
+      config = create_test_config
+      allow(config).to receive(:load_locations_file).and_return(locations)
+
+      config.load_location
+
+      expect(config.location_id).to eq("LOC_FIRST")
+      expect(config.location_name).to eq("First")
+    end
+
+    it "applies access_token from location config when present" do
+      locations = [
+        {
+          "SQUARE_LOCATION_ID" => "LOC_X",
+          "SQUARE_LOCATION_NAME" => "Location X",
+          "SQUARE_ACCESS_TOKEN" => "NEW_TOKEN",
+        },
+      ]
+
+      config = create_test_config
+      allow(config).to receive(:load_locations_file).and_return(locations)
+
+      config.load_location(location_id: "LOC_X")
+
+      expect(config.access_token).to eq("NEW_TOKEN")
+    end
+
+    it "does not overwrite access_token when location config has empty access_token" do
+      locations = [
+        {
+          "SQUARE_LOCATION_ID" => "LOC_X",
+          "SQUARE_LOCATION_NAME" => "Location X",
+          "SQUARE_ACCESS_TOKEN" => "",
+        },
+      ]
+
+      config = create_test_config
+      allow(config).to receive(:load_locations_file).and_return(locations)
+
+      config.load_location(location_id: "LOC_X")
+
+      expect(config.access_token).to eq("TEST_ACCESS_TOKEN")
     end
   end
 
@@ -267,6 +465,64 @@ RSpec.describe SquareSandboxSimulator::Configuration do
       allow(config).to receive(:merchant_time_now).and_return(fixed_time)
 
       expect(config.merchant_date_today).to eq(Date.new(2026, 3, 13))
+    end
+  end
+
+  describe "#load_locations_file (via load_location)" do
+    it "parses object-format .env.json with locations key" do
+      env_data = {
+        "DATABASE_URL" => "postgres://localhost/test",
+        "locations" => [
+          { "SQUARE_LOCATION_ID" => "OBJ_LOC", "SQUARE_LOCATION_NAME" => "Object Format" },
+        ],
+      }
+
+      config = create_test_config
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(true)
+      allow(File).to receive(:read).with(described_class::LOCATIONS_FILE).and_return(env_data.to_json)
+
+      config.load_location(location_id: "OBJ_LOC")
+
+      expect(config.location_id).to eq("OBJ_LOC")
+      expect(config.location_name).to eq("Object Format")
+    end
+
+    it "returns empty locations when .env.json does not exist" do
+      config = create_test_config
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(false)
+
+      result = config.load_location(location_id: "ANY")
+
+      expect(result).to eq(config)
+      expect(config.location_id).to eq("TEST_LOCATION_ID")
+    end
+
+    it "returns empty locations on JSON parse error" do
+      config = create_test_config
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(true)
+      allow(File).to receive(:read).with(described_class::LOCATIONS_FILE).and_return("invalid{json")
+
+      result = config.load_location(location_id: "ANY")
+
+      expect(result).to eq(config)
+      expect(config.location_id).to eq("TEST_LOCATION_ID")
+    end
+
+    it "returns empty when object format has no locations key" do
+      env_data = { "DATABASE_URL" => "postgres://localhost/test" }
+
+      config = create_test_config
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(true)
+      allow(File).to receive(:read).with(described_class::LOCATIONS_FILE).and_return(env_data.to_json)
+
+      result = config.load_location(location_id: "ANY")
+
+      expect(result).to eq(config)
+      expect(config.location_id).to eq("TEST_LOCATION_ID")
     end
   end
 

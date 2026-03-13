@@ -12,7 +12,7 @@ class CreateCategories < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :categories, %i[business_type_id name], unique: true
+    add_index :categories, %i[business_type_id name sort_order], unique: true
     add_index :categories, :sort_order
   end
 end
