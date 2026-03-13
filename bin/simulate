@@ -25,11 +25,11 @@ module SquareSandboxSimulator
         return
       end
 
-      puts "\n#{'Index'.ljust(6)} #{'Location ID'.ljust(20)} Name"
+      puts "\n#{"Index".ljust(6)} #{"Location ID".ljust(20)} Name"
       puts "-" * 60
 
       locs.each_with_index do |loc, idx|
-        puts "#{idx.to_s.ljust(6)} #{(loc[:id] || 'N/A').ljust(20)} #{loc[:name] || 'N/A'}"
+        puts "#{idx.to_s.ljust(6)} #{(loc[:id] || "N/A").ljust(20)} #{loc[:name] || "N/A"}"
       end
 
       puts "\nUse: simulate <command> -i <index> or -l <location_id>"
@@ -52,7 +52,7 @@ module SquareSandboxSimulator
     desc "generate", "Generate orders for today"
     option :count, type: :numeric, aliases: "-n", desc: "Number of orders to generate"
     option :refund_percentage, type: :numeric, aliases: "-r", default: 5,
-           desc: "Percentage of orders to refund (0-100, default 5)"
+                               desc: "Percentage of orders to refund (0-100, default 5)"
     def generate
       configure_logging
 
@@ -70,7 +70,7 @@ module SquareSandboxSimulator
     desc "day", "Generate a realistic full day of operations"
     option :multiplier, type: :numeric, aliases: "-x", default: 1.0, desc: "Order multiplier (0.5 = slow day, 2.0 = busy day)"
     option :refund_percentage, type: :numeric, aliases: "-r", default: 5,
-           desc: "Percentage of orders to refund (0-100, default 5)"
+                               desc: "Percentage of orders to refund (0-100, default 5)"
     def day
       configure_logging
 
@@ -109,31 +109,31 @@ module SquareSandboxSimulator
 
       if categories.any?
         puts "\nCategories:"
-        categories.each { |c| puts "   - #{c.dig('category_data', 'name')}" }
+        categories.each { |c| puts "   - #{c.dig("category_data", "name")}" }
       end
 
       if taxes.any?
         puts "\nTax Rates:"
         taxes.each do |t|
           td = t["tax_data"] || {}
-          puts "   - #{td['name']}: #{td['percentage']}%"
+          puts "   - #{td["name"]}: #{td["percentage"]}%"
         end
       end
 
-      if discounts.any?
-        puts "\nDiscounts:"
-        discounts.each do |d|
-          dd = d["discount_data"] || {}
-          type = dd["discount_type"] || "N/A"
-          value = if dd["percentage"]
-                    "#{dd['percentage']}%"
-                  elsif dd.dig("amount_money", "amount")
-                    "$#{'%.2f' % (dd['amount_money']['amount'] / 100.0)}"
-                  else
-                    "N/A"
-                  end
-          puts "   - #{dd['name']} (#{type}: #{value})"
-        end
+      return unless discounts.any?
+
+      puts "\nDiscounts:"
+      discounts.each do |d|
+        dd = d["discount_data"] || {}
+        type = dd["discount_type"] || "N/A"
+        value = if dd["percentage"]
+                  "#{dd["percentage"]}%"
+                elsif dd.dig("amount_money", "amount")
+                  "$#{format("%.2f", dd["amount_money"]["amount"] / 100.0)}"
+                else
+                  "N/A"
+                end
+        puts "   - #{dd["name"]} (#{type}: #{value})"
       end
     end
 
@@ -164,7 +164,7 @@ module SquareSandboxSimulator
         total = order.dig("total_money", "amount") || 0
         total_revenue += total
         state = order["state"] || "unknown"
-        created = order["created_at"] || "N/A"
+        order["created_at"] || "N/A"
 
         state_marker = case state
                        when "OPEN" then "[OPEN]"
@@ -173,11 +173,11 @@ module SquareSandboxSimulator
                        end
 
         items_count = (order["line_items"] || []).size
-        puts "#{state_marker.ljust(12)} $#{'%.2f' % (total / 100.0)} | #{items_count} items | #{order['id']}"
+        puts "#{state_marker.ljust(12)} $#{format("%.2f", total / 100.0)} | #{items_count} items | #{order["id"]}"
       end
 
-      puts "\n" + "-" * 50
-      puts "Total: $#{'%.2f' % (total_revenue / 100.0)} across #{display.size} orders"
+      puts "\n#{"-" * 50}"
+      puts "Total: $#{format("%.2f", total_revenue / 100.0)} across #{display.size} orders"
     end
 
     desc "summary", "Show daily summary for current location"
@@ -229,12 +229,12 @@ module SquareSandboxSimulator
         end
       end
 
-      if breakdown["by_tender"]&.any?
-        puts ""
-        puts "  By Tender:"
-        breakdown["by_tender"].each do |tender, count|
-          puts "    #{tender.ljust(20)} #{count} payments"
-        end
+      return unless breakdown["by_tender"]&.any?
+
+      puts ""
+      puts "  By Tender:"
+      breakdown["by_tender"].each do |tender, count|
+        puts "    #{tender.ljust(20)} #{count} payments"
       end
     end
 
@@ -263,7 +263,7 @@ module SquareSandboxSimulator
 
     desc "db SUBCOMMAND", "Database management commands"
     subcommand "db", Class.new(Thor) {
-      def self.banner(task, namespace = true, subcommand = true)
+      def self.banner(task, _namespace = true, _subcommand = true)
         "simulate db #{task.usage}"
       end
 
@@ -352,7 +352,7 @@ module SquareSandboxSimulator
     private
 
     def format_cents(cents)
-      "$#{'%.2f' % ((cents || 0) / 100.0)}"
+      "$#{format("%.2f", (cents || 0) / 100.0)}"
     end
 
     def require_db_connection!
@@ -367,11 +367,11 @@ module SquareSandboxSimulator
     def configure_logging
       config = SquareSandboxSimulator.configuration
 
-      if options[:verbose]
-        config.logger.level = Logger::DEBUG
-      else
-        config.logger.level = Logger::INFO
-      end
+      config.logger.level = if options[:verbose]
+                              Logger::DEBUG
+                            else
+                              Logger::INFO
+                            end
 
       # Load specific location if specified
       if options[:location]

@@ -16,7 +16,7 @@ module SquareSandboxSimulator
 
           order_data = {
             "location_id" => config.location_id,
-            "line_items" => line_items
+            "line_items" => line_items,
           }
 
           order_data["discounts"] = discounts if discounts.any?
@@ -26,12 +26,11 @@ module SquareSandboxSimulator
           payload = { "order" => order_data }
 
           response = request(:post, "orders",
-            payload: payload,
-            resource_type: "Order"
-          )
+                             payload: payload,
+                             resource_type: "Order")
 
           order = response&.dig("order")
-          logger.info "Order created: #{order['id']}" if order
+          logger.info "Order created: #{order["id"]}" if order
           order
         end
 
@@ -42,14 +41,13 @@ module SquareSandboxSimulator
           logger.info "Fetching order: #{order_id}"
 
           payload = {
-            "order_ids" => [order_id]
+            "order_ids" => [order_id],
           }
 
           response = request(:post, "orders/batch-retrieve",
-            payload: payload,
-            resource_type: "Order",
-            resource_id: order_id
-          )
+                             payload: payload,
+                             resource_type: "Order",
+                             resource_id: order_id)
 
           orders = response&.dig("orders") || []
           orders.first
@@ -62,14 +60,13 @@ module SquareSandboxSimulator
           logger.info "Searching orders..."
 
           payload = {
-            "location_ids" => [config.location_id]
+            "location_ids" => [config.location_id],
           }
           payload["query"] = { "filter" => filters } if filters.any?
 
           response = request(:post, "orders/search",
-            payload: payload,
-            resource_type: "Order"
-          )
+                             payload: payload,
+                             resource_type: "Order")
 
           orders = response&.dig("orders") || []
           logger.info "Found #{orders.size} orders"
@@ -86,16 +83,15 @@ module SquareSandboxSimulator
 
           order_data = fields.merge(
             "location_id" => config.location_id,
-            "version" => version
+            "version" => version,
           )
 
           payload = { "order" => order_data }
 
           response = request(:put, "orders/#{order_id}",
-            payload: payload,
-            resource_type: "Order",
-            resource_id: order_id
-          )
+                             payload: payload,
+                             resource_type: "Order",
+                             resource_id: order_id)
 
           response&.dig("order")
         end
@@ -109,14 +105,13 @@ module SquareSandboxSimulator
           payload = {
             "order" => {
               "location_id" => config.location_id,
-              "line_items" => line_items
-            }
+              "line_items" => line_items,
+            },
           }
 
           response = request(:post, "orders/calculate",
-            payload: payload,
-            resource_type: "Order"
-          )
+                             payload: payload,
+                             resource_type: "Order")
 
           response&.dig("order")
         end

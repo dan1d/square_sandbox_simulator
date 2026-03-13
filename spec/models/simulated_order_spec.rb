@@ -38,7 +38,7 @@ RSpec.describe SquareSandboxSimulator::Models::SimulatedOrder, :db do
     it "has_many simulated_payments with cascade delete" do
       order = create(:simulated_order, :with_payment)
       expect(order.simulated_payments.count).to eq(1)
-      expect { order.destroy }.to change { SquareSandboxSimulator::Models::SimulatedPayment.count }.by(-1)
+      expect { order.destroy }.to change(SquareSandboxSimulator::Models::SimulatedPayment, :count).by(-1)
     end
   end
 
@@ -67,7 +67,8 @@ RSpec.describe SquareSandboxSimulator::Models::SimulatedOrder, :db do
     before do
       create(:simulated_order, :paid, square_location_id: "LOC1", meal_period: "lunch", dining_option: "HERE")
       create(:simulated_order, status: "open", square_location_id: "LOC1", meal_period: "dinner", dining_option: "TO_GO")
-      create(:simulated_order, :paid, square_location_id: "LOC2", business_date: Date.yesterday, meal_period: "breakfast", dining_option: "DELIVERY")
+      create(:simulated_order, :paid, square_location_id: "LOC2", business_date: Date.yesterday, meal_period: "breakfast",
+                                      dining_option: "DELIVERY")
       create(:simulated_order, :refunded, square_location_id: "LOC1", meal_period: nil, dining_option: nil)
     end
 

@@ -55,7 +55,7 @@ FactoryBot.define do
     trait :split do
       status { "paid" }
       sequence(:square_payment_id) { |n| "PAY#{n}#{SecureRandom.hex(4).upcase}" }
-      amount { 750 }  # half of a typical order
+      amount { 750 } # half of a typical order
     end
   end
 end

@@ -22,7 +22,7 @@ FactoryBot.define do
           "meal_periods" => %w[breakfast lunch dinner],
           "dining_options" => %w[HERE TO_GO DELIVERY],
           "tip_percentage_range" => [15, 25],
-          "tax_rate" => 8.875
+          "tax_rate" => 8.875,
         }
       end
     end
@@ -40,7 +40,7 @@ FactoryBot.define do
           "meal_periods" => %w[breakfast lunch],
           "dining_options" => %w[HERE TO_GO],
           "tip_percentage_range" => [10, 20],
-          "tax_rate" => 8.875
+          "tax_rate" => 8.875,
         }
       end
     end
@@ -58,7 +58,7 @@ FactoryBot.define do
           "meal_periods" => %w[dinner late_night],
           "dining_options" => %w[HERE],
           "tip_percentage_range" => [18, 25],
-          "tax_rate" => 8.875
+          "tax_rate" => 8.875,
         }
       end
     end
@@ -76,7 +76,7 @@ FactoryBot.define do
           "meal_periods" => %w[lunch dinner],
           "dining_options" => %w[TO_GO],
           "tip_percentage_range" => [10, 20],
-          "tax_rate" => 8.875
+          "tax_rate" => 8.875,
         }
       end
     end
@@ -94,7 +94,7 @@ FactoryBot.define do
           "meal_periods" => %w[dinner],
           "dining_options" => %w[HERE],
           "tip_percentage_range" => [20, 30],
-          "tax_rate" => 8.875
+          "tax_rate" => 8.875,
         }
       end
     end
@@ -112,7 +112,7 @@ FactoryBot.define do
           "meal_periods" => %w[lunch dinner],
           "dining_options" => %w[HERE TO_GO DELIVERY],
           "tip_percentage_range" => [12, 20],
-          "tax_rate" => 8.875
+          "tax_rate" => 8.875,
         }
       end
     end
@@ -132,7 +132,7 @@ FactoryBot.define do
           "meal_periods" => [],
           "dining_options" => [],
           "tip_percentage_range" => [0, 0],
-          "tax_rate" => 8.875
+          "tax_rate" => 8.875,
         }
       end
     end
@@ -150,7 +150,7 @@ FactoryBot.define do
           "meal_periods" => [],
           "dining_options" => [],
           "tip_percentage_range" => [0, 0],
-          "tax_rate" => 8.875
+          "tax_rate" => 8.875,
         }
       end
     end
@@ -170,7 +170,7 @@ FactoryBot.define do
           "meal_periods" => [],
           "dining_options" => [],
           "tip_percentage_range" => [15, 25],
-          "tax_rate" => 0.0
+          "tax_rate" => 0.0,
         }
       end
     end

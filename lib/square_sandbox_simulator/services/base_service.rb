@@ -52,7 +52,7 @@ module SquareSandboxSimulator
           response_payload: parsed,
           duration_ms: duration_ms,
           resource_type: resource_type,
-          resource_id: resource_id
+          resource_id: resource_id,
         )
 
         parsed
@@ -64,11 +64,15 @@ module SquareSandboxSimulator
           url: url,
           request_payload: payload,
           response_status: e.http_code,
-          response_payload: (JSON.parse(e.response.body) rescue nil),
+          response_payload: begin
+            JSON.parse(e.response.body)
+          rescue StandardError
+            nil
+          end,
           duration_ms: duration_ms,
           error_message: "HTTP #{e.http_code}: #{e.message}",
           resource_type: resource_type,
-          resource_id: resource_id
+          resource_id: resource_id,
         )
 
         handle_api_error(e)
@@ -82,7 +86,7 @@ module SquareSandboxSimulator
           duration_ms: duration_ms,
           error_message: e.message,
           resource_type: resource_type,
-          resource_id: resource_id
+          resource_id: resource_id,
         )
 
         logger.error "Request failed: #{e.message}"
@@ -104,7 +108,7 @@ module SquareSandboxSimulator
           "Authorization" => "Bearer #{config.access_token}",
           "Content-Type" => "application/json",
           "Accept" => "application/json",
-          "Square-Version" => config.square_version
+          "Square-Version" => config.square_version,
         }
       end
 
@@ -170,7 +174,8 @@ module SquareSandboxSimulator
 
       # Persist an API request record for audit trail.
       # Silently no-ops when DB is not connected.
-      def audit_api_request(http_method:, url:, request_payload: nil, response_status: nil, response_payload: nil, duration_ms: nil, error_message: nil, resource_type: nil, resource_id: nil)
+      def audit_api_request(http_method:, url:, request_payload: nil, response_status: nil, response_payload: nil, duration_ms: nil,
+                            error_message: nil, resource_type: nil, resource_id: nil)
         return unless Database.connected?
 
         attrs = {
@@ -182,7 +187,7 @@ module SquareSandboxSimulator
           duration_ms: duration_ms,
           error_message: error_message,
           resource_type: resource_type,
-          resource_id: resource_id
+          resource_id: resource_id,
         }
 
         # Tag with the current location when the column exists
@@ -209,9 +214,7 @@ module SquareSandboxSimulator
         yield
       rescue ApiError => e
         # Reraise if it's a critical error code
-        if reraise_on.any? { |code| e.message.include?("HTTP #{code}") }
-          raise
-        end
+        raise if reraise_on.any? { |code| e.message.include?("HTTP #{code}") }
 
         logger.send(log_level, "API error (using fallback): #{e.message}")
         fallback
@@ -227,12 +230,10 @@ module SquareSandboxSimulator
       def with_sandbox_fallback(simulated_response: nil)
         yield
       rescue ApiError => e
-        if e.message.include?("405")
-          logger.warn "Operation not supported in sandbox environment"
-          simulated_response
-        else
-          raise
-        end
+        raise unless e.message.include?("405")
+
+        logger.warn "Operation not supported in sandbox environment"
+        simulated_response
       end
 
       # Safe getter for nested hash values with logging

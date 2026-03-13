@@ -18,18 +18,17 @@ module SquareSandboxSimulator
 
           payload = {
             "given_name" => given_name,
-            "family_name" => family_name
+            "family_name" => family_name,
           }
           payload["email_address"] = email if email
           payload["phone_number"] = phone if phone
 
           response = request(:post, "customers",
-            payload: payload,
-            resource_type: "Customer"
-          )
+                             payload: payload,
+                             resource_type: "Customer")
 
           customer = response&.dig("customer")
-          logger.info "Customer created: #{customer['id']}" if customer
+          logger.info "Customer created: #{customer["id"]}" if customer
           customer
         end
 
@@ -49,9 +48,8 @@ module SquareSandboxSimulator
         def get_customer(customer_id)
           logger.info "Fetching customer: #{customer_id}"
           response = request(:get, "customers/#{customer_id}",
-            resource_type: "Customer",
-            resource_id: customer_id
-          )
+                             resource_type: "Customer",
+                             resource_id: customer_id)
           response&.dig("customer")
         end
 
@@ -76,7 +74,7 @@ module SquareSandboxSimulator
           { given: "Olivia", family: "Garcia", phone: "+15551000017" },
           { given: "Paul", family: "Martinez", phone: "+15551000018" },
           { given: "Quinn", family: "Robinson", phone: "+15551000019" },
-          { given: "Rachel", family: "Clark", phone: "+15551000020" }
+          { given: "Rachel", family: "Clark", phone: "+15551000020" },
         ].freeze
 
         # Create sample customers if needed (idempotent)
@@ -110,7 +108,7 @@ module SquareSandboxSimulator
               given_name: given,
               family_name: family,
               email: "#{safe_given}.#{safe_family}@example.com",
-              phone: phone
+              phone: phone,
             )
             new_customers << customer if customer
           end
@@ -123,9 +121,8 @@ module SquareSandboxSimulator
         def delete_customer(customer_id)
           logger.info "Deleting customer: #{customer_id}"
           request(:delete, "customers/#{customer_id}",
-            resource_type: "Customer",
-            resource_id: customer_id
-          )
+                  resource_type: "Customer",
+                  resource_id: customer_id)
         end
       end
     end

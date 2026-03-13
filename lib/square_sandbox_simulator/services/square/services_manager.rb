@@ -37,7 +37,7 @@ module SquareSandboxSimulator
         def clear_services
           @mutex.synchronize do
             instance_variables.each do |var|
-              next if var == :@config || var == :@mutex
+              next if %i[@config @mutex].include?(var)
 
               instance_variable_set(var, nil)
             end

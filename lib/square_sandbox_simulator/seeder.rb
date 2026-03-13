@@ -26,7 +26,7 @@ module SquareSandboxSimulator
         entrees: %i[grilled_salmon ny_strip_steak chicken_parmesan pasta_primavera herb_roasted_chicken],
         sides: %i[french_fries coleslaw mashed_potatoes side_salad onion_rings],
         desserts: %i[chocolate_lava_cake ny_cheesecake restaurant_tiramisu apple_pie ice_cream_sundae],
-        beverages: %i[soft_drink iced_tea lemonade sparkling_water restaurant_coffee]
+        beverages: %i[soft_drink iced_tea lemonade sparkling_water restaurant_coffee],
       },
       cafe_bakery: {
         coffee_espresso: %i[house_drip_coffee espresso cappuccino latte cold_brew],
@@ -39,54 +39,54 @@ module SquareSandboxSimulator
         pastries_dup: %i[croissant_dup blueberry_muffin_dup almond_croissant banana_bread],
         breakfast_dup: %i[avocado_toast_dup eggs_benedict french_toast],
         cafe_drinks: %i[cafe_drip_coffee cafe_iced_tea cafe_lemonade cafe_hot_chocolate berry_blast_smoothie_dup],
-        cafe_grab_and_go: %i[gg_croissant gg_muffin gg_blt gg_yogurt_parfait gg_cold_brew]
+        cafe_grab_and_go: %i[gg_croissant gg_muffin gg_blt gg_yogurt_parfait gg_cold_brew],
       },
       bar_nightclub: {
         draft_beer: %i[house_lager ipa stout wheat_beer],
         cocktails: %i[margarita old_fashioned mojito espresso_martini],
         spirits: %i[whiskey_neat vodka_soda tequila_shot rum_and_coke],
         wine: %i[house_red house_white prosecco rose],
-        bar_snacks: %i[bar_loaded_fries sliders bar_wings pretzel_bites]
+        bar_snacks: %i[bar_loaded_fries sliders bar_wings pretzel_bites],
       },
       food_truck: {
         tacos: %i[carne_asada_taco al_pastor_taco fish_taco veggie_taco birria_taco],
         burritos_bowls: %i[classic_burrito burrito_bowl quesadilla truck_nachos],
-        truck_sides_drinks: %i[chips_and_guac elote rice_and_beans horchata jarritos]
+        truck_sides_drinks: %i[chips_and_guac elote rice_and_beans horchata jarritos],
       },
       fine_dining: {
         first_course: %i[seared_foie_gras lobster_bisque tuna_tartare burrata_salad oysters_half_dozen],
         main_course: %i[wagyu_ribeye chilean_sea_bass rack_of_lamb duck_breast truffle_risotto],
-        fine_desserts: %i[creme_brulee chocolate_souffle tasting_plate cheese_board fine_tiramisu]
+        fine_desserts: %i[creme_brulee chocolate_souffle tasting_plate cheese_board fine_tiramisu],
       },
       pizzeria: {
         pizzas: %i[margherita pepperoni supreme hawaiian bbq_chicken_pizza meat_lovers],
         calzones: %i[classic_calzone meat_calzone stromboli spinach_calzone],
-        pizza_sides_drinks: %i[garlic_bread garden_salad caesar_salad garlic_knots fountain_drink cannoli]
+        pizza_sides_drinks: %i[garlic_bread garden_salad caesar_salad garlic_knots fountain_drink cannoli],
       },
       retail_clothing: {
         tops: %i[classic_tshirt button_down_shirt polo_shirt hoodie tank_top],
         bottoms: %i[slim_fit_jeans chino_pants joggers shorts],
         outerwear: %i[denim_jacket bomber_jacket puffer_vest rain_jacket],
         accessories: %i[baseball_cap beanie canvas_belt scarf],
-        footwear: %i[canvas_sneakers leather_boots sandals running_shoes]
+        footwear: %i[canvas_sneakers leather_boots sandals running_shoes],
       },
       retail_general: {
         electronics: %i[wireless_earbuds phone_charger bluetooth_speaker power_bank],
         home_kitchen: %i[scented_candle throw_pillow kitchen_towel_set ceramic_mug],
         personal_care: %i[hand_soap body_lotion lip_balm sunscreen],
         office_supplies: %i[notebook pen_set desk_organizer sticky_notes],
-        snacks_beverages: %i[granola_bar_3pack retail_sparkling_water trail_mix dark_chocolate_bar]
+        snacks_beverages: %i[granola_bar_3pack retail_sparkling_water trail_mix dark_chocolate_bar],
       },
       salon_spa: {
         haircuts: %i[womens_haircut mens_haircut childrens_haircut bang_trim],
         color_services: %i[full_color partial_highlights full_highlights balayage],
         spa_treatments: %i[swedish_massage deep_tissue_massage hot_stone_massage facial],
-        nail_services: %i[manicure pedicure gel_manicure acrylic_full_set]
-      }
+        nail_services: %i[manicure pedicure gel_manicure acrylic_full_set],
+      },
     }.freeze
 
     # Expected category counts per business type (for spec validation).
-    CATEGORY_COUNTS = SEED_MAP.transform_values { |cats| cats.size }.freeze
+    CATEGORY_COUNTS = SEED_MAP.transform_values(&:size).freeze
 
     # Expected item counts per category (for spec validation).
     ITEM_COUNTS = SEED_MAP.each_with_object({}) do |(_, cats), hash|
@@ -137,7 +137,7 @@ module SquareSandboxSimulator
       SquareSandboxSimulator.logger.info(
         "Seeding complete: #{counts[:business_types]} business types, " \
         "#{counts[:categories]} categories, #{counts[:items]} items " \
-        "(#{counts[:created]} created, #{counts[:found]} found)"
+        "(#{counts[:created]} created, #{counts[:found]} found)",
       )
 
       counts
@@ -156,7 +156,7 @@ module SquareSandboxSimulator
       key = business_type.to_sym
       unless SEED_MAP.key?(key)
         raise ArgumentError,
-              "Unknown business type: #{key}. Valid types: #{SEED_MAP.keys.join(', ')}"
+              "Unknown business type: #{key}. Valid types: #{SEED_MAP.keys.join(", ")}"
       end
 
       { key => SEED_MAP[key] }
@@ -201,7 +201,7 @@ module SquareSandboxSimulator
       if DUPLICATE_CATEGORY_TRAITS.include?(trait)
         # Check by SKU-like hint (sort_order) to be idempotent even for dupes
         existing = Models::Category.find_by(
-          name: attrs[:name], business_type: business_type, sort_order: attrs[:sort_order]
+          name: attrs[:name], business_type: business_type, sort_order: attrs[:sort_order],
         )
         return [existing, false] if existing
 

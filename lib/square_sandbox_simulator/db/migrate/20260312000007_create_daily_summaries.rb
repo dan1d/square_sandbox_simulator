@@ -17,7 +17,7 @@ class CreateDailySummaries < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :daily_summaries, [:merchant_id, :business_date], unique: true
+    add_index :daily_summaries, %i[merchant_id business_date], unique: true
     add_index :daily_summaries, :business_date
     add_index :daily_summaries, :created_at
   end

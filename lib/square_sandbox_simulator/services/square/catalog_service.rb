@@ -14,17 +14,16 @@ module SquareSandboxSimulator
           payload = {
             "object" => {
               "type" => "CATEGORY",
-              "id" => "##{name.downcase.gsub(/\s+/, '_')}",
+              "id" => "##{name.downcase.gsub(/\s+/, "_")}",
               "category_data" => {
-                "name" => name
-              }
-            }
+                "name" => name,
+              },
+            },
           }
 
           request(:post, "catalog/object",
-            payload: payload,
-            resource_type: "CatalogObject"
-          )
+                  payload: payload,
+                  resource_type: "CatalogObject")
         end
 
         # Upsert an item with a variation
@@ -35,7 +34,7 @@ module SquareSandboxSimulator
         def upsert_item(name:, price_cents:, category_id: nil)
           logger.info "Upserting item: #{name} ($#{price_cents / 100.0})"
 
-          item_id = "##{name.downcase.gsub(/\s+/, '_')}"
+          item_id = "##{name.downcase.gsub(/\s+/, "_")}"
           variation_id = "#{item_id}_variation"
 
           item_data = {
@@ -49,11 +48,11 @@ module SquareSandboxSimulator
                   "pricing_type" => "FIXED_PRICING",
                   "price_money" => {
                     "amount" => price_cents,
-                    "currency" => "USD"
-                  }
-                }
-              }
-            ]
+                    "currency" => "USD",
+                  },
+                },
+              },
+            ],
           }
 
           item_data["category_id"] = category_id if category_id
@@ -62,14 +61,13 @@ module SquareSandboxSimulator
             "object" => {
               "type" => "ITEM",
               "id" => item_id,
-              "item_data" => item_data
-            }
+              "item_data" => item_data,
+            },
           }
 
           request(:post, "catalog/object",
-            payload: payload,
-            resource_type: "CatalogObject"
-          )
+                  payload: payload,
+                  resource_type: "CatalogObject")
         end
 
         # Upsert a discount
@@ -89,7 +87,7 @@ module SquareSandboxSimulator
             discount_data["discount_type"] = "FIXED_AMOUNT"
             discount_data["amount_money"] = {
               "amount" => amount_cents,
-              "currency" => "USD"
+              "currency" => "USD",
             }
           else
             raise ArgumentError, "Must provide either percentage or amount_cents"
@@ -98,15 +96,14 @@ module SquareSandboxSimulator
           payload = {
             "object" => {
               "type" => "DISCOUNT",
-              "id" => "#discount_#{name.downcase.gsub(/\s+/, '_')}",
-              "discount_data" => discount_data
-            }
+              "id" => "#discount_#{name.downcase.gsub(/\s+/, "_")}",
+              "discount_data" => discount_data,
+            },
           }
 
           request(:post, "catalog/object",
-            payload: payload,
-            resource_type: "CatalogObject"
-          )
+                  payload: payload,
+                  resource_type: "CatalogObject")
         end
 
         # Upsert a tax
@@ -119,27 +116,26 @@ module SquareSandboxSimulator
           payload = {
             "object" => {
               "type" => "TAX",
-              "id" => "#tax_#{name.downcase.gsub(/\s+/, '_')}",
+              "id" => "#tax_#{name.downcase.gsub(/\s+/, "_")}",
               "tax_data" => {
                 "name" => name,
                 "calculation_phase" => "TAX_SUBTOTAL_PHASE",
                 "inclusion_type" => "ADDITIVE",
-                "percentage" => percentage.to_s
-              }
-            }
+                "percentage" => percentage.to_s,
+              },
+            },
           }
 
           request(:post, "catalog/object",
-            payload: payload,
-            resource_type: "CatalogObject"
-          )
+                  payload: payload,
+                  resource_type: "CatalogObject")
         end
 
         # List catalog objects
         # @param types [String, nil] Comma-separated types (e.g. "ITEM,CATEGORY")
         # @return [Array<Hash>] Array of catalog objects
         def list_catalog(types: nil)
-          logger.info "Listing catalog#{types ? " (types: #{types})" : ''}..."
+          logger.info "Listing catalog#{" (types: #{types})" if types}..."
 
           params = {}
           params[:types] = types if types
@@ -165,9 +161,8 @@ module SquareSandboxSimulator
         def delete_object(object_id)
           logger.info "Deleting catalog object: #{object_id}"
           request(:delete, "catalog/object/#{object_id}",
-            resource_type: "CatalogObject",
-            resource_id: object_id
-          )
+                  resource_type: "CatalogObject",
+                  resource_id: object_id)
         end
 
         # Batch upsert catalog objects
@@ -179,15 +174,14 @@ module SquareSandboxSimulator
           payload = {
             "batches" => [
               {
-                "objects" => objects
-              }
-            ]
+                "objects" => objects,
+              },
+            ],
           }
 
           request(:post, "catalog/batch-upsert",
-            payload: payload,
-            resource_type: "CatalogObject"
-          )
+                  payload: payload,
+                  resource_type: "CatalogObject")
         end
 
         # Delete all catalog objects

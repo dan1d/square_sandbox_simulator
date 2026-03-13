@@ -48,7 +48,7 @@ FactoryBot.define do
     end
 
     trait :with_business_type do
-      association :business_type, factory: [:business_type, :restaurant]
+      association :business_type, factory: %i[business_type restaurant]
     end
 
     # Convenience: a paid order with associated payment

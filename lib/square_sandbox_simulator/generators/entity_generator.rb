@@ -30,7 +30,7 @@ module SquareSandboxSimulator
           discounts: setup_discounts,
           tax_rates: setup_tax_rates,
           team_members: setup_team_members,
-          customers: setup_customers
+          customers: setup_customers,
         }
 
         logger.info LOG_SEPARATOR
@@ -104,7 +104,7 @@ module SquareSandboxSimulator
             result = services.catalog.upsert_item(
               name: name,
               price_cents: price_cents,
-              category_id: category_id
+              category_id: category_id,
             )
             obj = result&.dig("catalog_object")
             created << obj if obj
@@ -134,12 +134,12 @@ module SquareSandboxSimulator
             result = if disc_data["percentage"]
                        services.catalog.upsert_discount(
                          name: name,
-                         percentage: disc_data["percentage"]
+                         percentage: disc_data["percentage"],
                        )
                      else
                        services.catalog.upsert_discount(
                          name: name,
-                         amount_cents: disc_data["amount"] || 0
+                         amount_cents: disc_data["amount"] || 0,
                        )
                      end
             obj = result&.dig("catalog_object")
@@ -177,7 +177,7 @@ module SquareSandboxSimulator
 
             result = services.catalog.upsert_tax(
               name: name,
-              percentage: percentage
+              percentage: percentage,
             )
             obj = result&.dig("catalog_object")
             created << obj if obj
@@ -239,7 +239,7 @@ module SquareSandboxSimulator
             item_id: item["id"],
             variation_id: variation["id"],
             name: item.dig("item_data", "name"),
-            price_cents: price
+            price_cents: price,
           }
         end
       end

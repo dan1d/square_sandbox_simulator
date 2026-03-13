@@ -1,0 +1,115 @@
+plugins:
+  - rubocop-rspec
+
+AllCops:
+  TargetRubyVersion: 3.0
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - "vendor/**/*"
+    - "spec/cassettes/**/*"
+
+# -- Layout --
+Layout/LineLength:
+  Max: 140
+
+# -- Metrics --
+Metrics/MethodLength:
+  Max: 80
+  Exclude:
+    - "spec/**/*"
+
+Metrics/AbcSize:
+  Max: 90
+  Exclude:
+    - "spec/**/*"
+
+Metrics/BlockLength:
+  Exclude:
+    - "spec/**/*"
+    - "*.gemspec"
+    - "lib/**/factories/**/*"
+
+Metrics/ClassLength:
+  Max: 500
+
+Metrics/CyclomaticComplexity:
+  Max: 25
+
+Metrics/PerceivedComplexity:
+  Max: 25
+
+Metrics/ParameterLists:
+  Max: 10
+
+# -- Gemspec --
+Gemspec/DevelopmentDependencies:
+  Enabled: false
+
+# -- Lint --
+Lint/IneffectiveAccessModifier:
+  Enabled: false
+
+Lint/UselessConstantScoping:
+  Enabled: false
+
+# -- Naming --
+Naming/PredicateMethod:
+  Enabled: false
+
+Naming/VariableNumber:
+  Enabled: false
+
+# -- Style --
+Style/Documentation:
+  Enabled: false
+
+Style/FrozenStringLiteralComment:
+  EnforcedStyle: always
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+Style/TrailingCommaInArguments:
+  EnforcedStyleForMultiline: comma
+
+Style/TrailingCommaInArrayLiteral:
+  EnforcedStyleForMultiline: comma
+
+Style/TrailingCommaInHashLiteral:
+  EnforcedStyleForMultiline: comma
+
+Style/OptionalBooleanParameter:
+  Enabled: false
+
+# -- RSpec --
+RSpec/ExampleLength:
+  Max: 40
+
+RSpec/MultipleExpectations:
+  Max: 8
+
+RSpec/NestedGroups:
+  Max: 4
+
+RSpec/MultipleMemoizedHelpers:
+  Enabled: false
+
+RSpec/DescribeClass:
+  Exclude:
+    - "spec/generators/order_generator_spec.rb"
+
+RSpec/SpecFilePathFormat:
+  Enabled: false
+
+RSpec/RepeatedExampleGroupDescription:
+  Enabled: false
+
+RSpec/RepeatedExample:
+  Enabled: false
+
+RSpec/VerifiedDoubles:
+  Enabled: false

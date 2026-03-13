@@ -47,11 +47,9 @@ module SquareSandboxSimulator
         ActiveRecord::Base.connection.create_database(db_name)
         SquareSandboxSimulator.logger.info("Database created: #{db_name}")
       rescue ActiveRecord::DatabaseAlreadyExists, ActiveRecord::StatementInvalid => e
-        if e.message.include?("already exists")
-          SquareSandboxSimulator.logger.info("Database already exists: #{db_name}")
-        else
-          raise
-        end
+        raise unless e.message.include?("already exists")
+
+        SquareSandboxSimulator.logger.info("Database already exists: #{db_name}")
       ensure
         ActiveRecord::Base.connection_pool.disconnect!
       end
@@ -68,11 +66,9 @@ module SquareSandboxSimulator
         ActiveRecord::Base.connection.drop_database(db_name)
         SquareSandboxSimulator.logger.info("Database dropped: #{db_name}")
       rescue ActiveRecord::StatementInvalid => e
-        if e.message.include?("does not exist")
-          SquareSandboxSimulator.logger.info("Database does not exist: #{db_name}")
-        else
-          raise
-        end
+        raise unless e.message.include?("does not exist")
+
+        SquareSandboxSimulator.logger.info("Database does not exist: #{db_name}")
       ensure
         ActiveRecord::Base.connection_pool.disconnect!
       end
@@ -97,7 +93,7 @@ module SquareSandboxSimulator
       # @raise [ActiveRecord::ConnectionNotEstablished] if the connection fails
       def connect!(url)
         unless url.match?(%r{\Apostgres(ql)?://}i)
-          raise ArgumentError, "Expected a PostgreSQL URL (postgres:// or postgresql://), got: #{url.split('://').first}://"
+          raise ArgumentError, "Expected a PostgreSQL URL (postgres:// or postgresql://), got: #{url.split("://").first}://"
         end
 
         ActiveRecord::Base.establish_connection(url)
@@ -152,9 +148,7 @@ module SquareSandboxSimulator
       #
       # @return [Boolean]
       def connected?
-        ActiveRecord::Base.connection_pool.with_connection do |conn|
-          conn.active?
-        end
+        ActiveRecord::Base.connection_pool.with_connection(&:active?)
       rescue StandardError
         false
       end

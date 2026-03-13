@@ -6,7 +6,7 @@ module SquareSandboxSimulator
       belongs_to :business_type, optional: true
       has_many :simulated_payments, dependent: :destroy
 
-      # Note: no has_many :items — simulated orders track monetary totals only.
+      # NOTE: no has_many :items — simulated orders track monetary totals only.
       # Line-item detail lives in the Square API response (stored in metadata jsonb).
 
       # Validations

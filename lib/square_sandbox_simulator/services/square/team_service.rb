@@ -17,22 +17,21 @@ module SquareSandboxSimulator
 
           team_member_data = {
             "given_name" => given_name,
-            "family_name" => family_name
+            "family_name" => family_name,
           }
           team_member_data["email_address"] = email if email
 
           # Assign to the configured location
           payload = {
-            "team_member" => team_member_data
+            "team_member" => team_member_data,
           }
 
           response = request(:post, "team-members",
-            payload: payload,
-            resource_type: "TeamMember"
-          )
+                             payload: payload,
+                             resource_type: "TeamMember")
 
           member = response&.dig("team_member")
-          logger.info "Team member created: #{member['id']}" if member
+          logger.info "Team member created: #{member["id"]}" if member
           member
         end
 
@@ -45,15 +44,14 @@ module SquareSandboxSimulator
             "query" => {
               "filter" => {
                 "location_ids" => [config.location_id],
-                "status" => "ACTIVE"
-              }
-            }
+                "status" => "ACTIVE",
+              },
+            },
           }
 
           response = request(:post, "team-members/search",
-            payload: payload,
-            resource_type: "TeamMember"
-          )
+                             payload: payload,
+                             resource_type: "TeamMember")
 
           members = response&.dig("team_members") || []
           logger.info "Found #{members.size} team members"
@@ -66,7 +64,7 @@ module SquareSandboxSimulator
           { given: "Jordan", family: "Server" },
           { given: "Casey", family: "Cook" },
           { given: "Riley", family: "Host" },
-          { given: "Morgan", family: "Bartender" }
+          { given: "Morgan", family: "Bartender" },
         ].freeze
 
         # Create sample team members if needed (idempotent)
@@ -97,7 +95,7 @@ module SquareSandboxSimulator
             member = create_team_member(
               given_name: given,
               family_name: family,
-              email: "#{safe_given}.#{safe_family}@example.com"
+              email: "#{safe_given}.#{safe_family}@example.com",
             )
             new_members << member if member
           end

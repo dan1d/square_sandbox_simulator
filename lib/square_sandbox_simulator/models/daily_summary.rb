@@ -25,10 +25,10 @@ module SquareSandboxSimulator
         orders = SimulatedOrder.for_location(merchant_id).on_date(date).successful
         payments = SimulatedPayment.joins(:simulated_order)
                                    .where(simulated_orders: {
-                                     square_location_id: merchant_id,
-                                     business_date: date,
-                                     status: "paid"
-                                   })
+                                            square_location_id: merchant_id,
+                                            business_date: date,
+                                            status: "paid",
+                                          })
 
         # Build breakdown by meal period and dining option
         breakdown = {
@@ -36,7 +36,7 @@ module SquareSandboxSimulator
           by_dining_option: orders.group(:dining_option).count,
           by_tender: payments.group(:tender_name).count,
           revenue_by_meal_period: orders.group(:meal_period).sum(:total),
-          revenue_by_dining_option: orders.group(:dining_option).sum(:total)
+          revenue_by_dining_option: orders.group(:dining_option).sum(:total),
         }
 
         attrs = {
@@ -47,7 +47,7 @@ module SquareSandboxSimulator
           total_tax: orders.sum(:tax_amount),
           total_tips: orders.sum(:tip_amount),
           total_discounts: orders.sum(:discount_amount),
-          breakdown: breakdown
+          breakdown: breakdown,
         }
 
         summary = find_or_initialize_by(merchant_id: merchant_id, business_date: date)

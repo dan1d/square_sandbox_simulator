@@ -9,9 +9,7 @@ require "spec_helper"
 RSpec.describe "SquareSandboxSimulator::Generators::DataLoader" do
   # Guard: skip the entire file when the class hasn't been created yet
   before do
-    unless defined?(SquareSandboxSimulator::Generators::DataLoader)
-      skip "DataLoader not yet implemented"
-    end
+    skip "DataLoader not yet implemented" unless defined?(SquareSandboxSimulator::Generators::DataLoader)
   end
 
   let(:data_dir) { File.join(SquareSandboxSimulator.root, "lib", "square_sandbox_simulator", "data") }
@@ -125,6 +123,185 @@ RSpec.describe "SquareSandboxSimulator::Generators::DataLoader" do
       appetizers.each do |item|
         expect(item["category"]).to eq("Appetizers")
       end
+    end
+  end
+
+  describe "#tax_rates" do
+    it "loads tax rates from JSON when DB is not connected" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      rates = loader.tax_rates
+      expect(rates).to be_an(Array)
+      expect(rates).not_to be_empty
+      expect(rates.first).to have_key("name")
+      expect(rates.first).to have_key("rate")
+    end
+
+    it "returns empty array when data file is missing" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :nonexistent)
+
+      expect(loader.tax_rates).to eq([])
+    end
+  end
+
+  describe "#category_tax_mapping" do
+    it "loads category tax mapping from JSON when DB is not connected" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      mapping = loader.category_tax_mapping
+      expect(mapping).to be_a(Hash)
+      expect(mapping).not_to be_empty
+      expect(mapping).to have_key("Appetizers")
+    end
+
+    it "returns empty hash when data file is missing" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :nonexistent)
+
+      expect(loader.category_tax_mapping).to eq({})
+    end
+  end
+
+  describe "#coupon_codes" do
+    it "loads coupon codes from JSON" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      coupons = loader.coupon_codes
+      expect(coupons).to be_an(Array)
+      expect(coupons).not_to be_empty
+      expect(coupons.first).to have_key("code")
+      expect(coupons.first).to have_key("active")
+    end
+
+    it "returns empty array when data file is missing" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :nonexistent)
+
+      expect(loader.coupon_codes).to eq([])
+    end
+  end
+
+  describe "#modifiers" do
+    it "returns empty array when data file is missing" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :nonexistent)
+
+      expect(loader.modifiers).to eq([])
+    end
+  end
+
+  describe "#discounts_by_type" do
+    it "filters discounts by type" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      time_based = loader.discounts_by_type("time_based")
+      expect(time_based).to be_an(Array)
+      time_based.each { |d| expect(d["type"]).to eq("time_based") }
+    end
+  end
+
+  describe "#time_based_discounts" do
+    it "returns only time-based discounts" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      discounts = loader.time_based_discounts
+      expect(discounts).to be_an(Array)
+      discounts.each { |d| expect(d["type"]).to eq("time_based") }
+    end
+  end
+
+  describe "#line_item_discounts" do
+    it "returns discounts with type starting with line_item" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      discounts = loader.line_item_discounts
+      expect(discounts).to be_an(Array)
+      discounts.each { |d| expect(d["type"]).to start_with("line_item") }
+    end
+  end
+
+  describe "#loyalty_discounts" do
+    it "returns only loyalty discounts" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      discounts = loader.loyalty_discounts
+      expect(discounts).to be_an(Array)
+      discounts.each { |d| expect(d["type"]).to eq("loyalty") }
+    end
+  end
+
+  describe "#threshold_discounts" do
+    it "returns only threshold discounts" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      discounts = loader.threshold_discounts
+      expect(discounts).to be_an(Array)
+      discounts.each { |d| expect(d["type"]).to eq("threshold") }
+    end
+  end
+
+  describe "#active_coupon_codes" do
+    it "returns only active coupon codes" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      active = loader.active_coupon_codes
+      expect(active).to be_an(Array)
+      active.each { |c| expect(c["active"]).to be true }
+    end
+
+    it "excludes inactive coupon codes" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      all_codes = loader.coupon_codes
+      active_codes = loader.active_coupon_codes
+      expect(active_codes.size).to be < all_codes.size
+    end
+  end
+
+  describe "#find_coupon" do
+    it "finds a coupon by code (case insensitive)" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      coupon = loader.find_coupon("save10")
+      expect(coupon).not_to be_nil
+      expect(coupon["code"]).to eq("SAVE10")
+    end
+
+    it "returns nil for unknown coupon code" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      expect(loader.find_coupon("NONEXISTENT")).to be_nil
+    end
+  end
+
+  describe "JSON loading (private)" do
+    it "raises Error when data file does not exist" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :nonexistent)
+
+      expect { loader.categories }.to raise_error(SquareSandboxSimulator::Error, /Data file not found/)
+    end
+
+    it "caches loaded data (memoization)" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      first_call = loader.categories
+      second_call = loader.categories
+      expect(first_call).to equal(second_call) # same object identity
     end
   end
 

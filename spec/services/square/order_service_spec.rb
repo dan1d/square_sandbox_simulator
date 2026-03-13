@@ -14,18 +14,18 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
         {
           "name" => "Latte",
           "quantity" => "1",
-          "base_price_money" => { "amount" => 450, "currency" => "USD" }
-        }
+          "base_price_money" => { "amount" => 450, "currency" => "USD" },
+        },
       ]
     end
 
     it "creates an order with line items" do
       stub_request(:post, "#{base_url}/orders")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["order"]["location_id"] == "TEST_LOCATION_ID" &&
             body["order"]["line_items"].size == 1
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -35,10 +35,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
               state: "OPEN",
               line_items: line_items,
               total_money: { amount: 450, currency: "USD" },
-              version: 1
-            }
+              version: 1,
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       order = service.create_order(line_items: line_items)
@@ -50,16 +50,16 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
 
     it "includes customer_id when provided" do
       stub_request(:post, "#{base_url}/orders")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["order"]["customer_id"] == "CUST_001"
-        }
+        end
         .to_return(
           status: 200,
           body: {
-            order: { id: "ORDER_002", customer_id: "CUST_001", state: "OPEN" }
+            order: { id: "ORDER_002", customer_id: "CUST_001", state: "OPEN" },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       order = service.create_order(line_items: line_items, customer_id: "CUST_001")
@@ -69,14 +69,14 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
 
     it "includes discounts when provided" do
       discounts = [
-        { "name" => "10% Off", "percentage" => "10.0", "scope" => "ORDER" }
+        { "name" => "10% Off", "percentage" => "10.0", "scope" => "ORDER" },
       ]
 
       stub_request(:post, "#{base_url}/orders")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["order"]["discounts"].size == 1
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -84,10 +84,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
               id: "ORDER_003",
               state: "OPEN",
               discounts: discounts,
-              total_discount_money: { amount: 45, currency: "USD" }
-            }
+              total_discount_money: { amount: 45, currency: "USD" },
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       order = service.create_order(line_items: line_items, discounts: discounts)
@@ -97,14 +97,14 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
 
     it "includes taxes when provided" do
       taxes = [
-        { "name" => "Sales Tax", "percentage" => "8.25", "scope" => "ORDER" }
+        { "name" => "Sales Tax", "percentage" => "8.25", "scope" => "ORDER" },
       ]
 
       stub_request(:post, "#{base_url}/orders")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["order"]["taxes"].size == 1
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -112,10 +112,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
               id: "ORDER_004",
               state: "OPEN",
               taxes: taxes,
-              total_tax_money: { amount: 37, currency: "USD" }
-            }
+              total_tax_money: { amount: 37, currency: "USD" },
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       order = service.create_order(line_items: line_items, taxes: taxes)
@@ -128,23 +128,23 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
         .to_return(
           status: 200,
           body: { order: { id: "ORDER_005", state: "OPEN" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.create_order(line_items: line_items)
 
-      expect(WebMock).to have_requested(:post, "#{base_url}/orders")
-        .with { |req| JSON.parse(req.body).key?("idempotency_key") }
+      expect(WebMock).to(have_requested(:post, "#{base_url}/orders")
+        .with { |req| JSON.parse(req.body).key?("idempotency_key") })
     end
   end
 
   describe "#get_order" do
     it "fetches a single order via batch-retrieve" do
       stub_request(:post, "#{base_url}/orders/batch-retrieve")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["order_ids"] == ["ORDER_001"]
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -153,11 +153,11 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
                 id: "ORDER_001",
                 location_id: "TEST_LOCATION_ID",
                 state: "OPEN",
-                total_money: { amount: 450, currency: "USD" }
-              }
-            ]
+                total_money: { amount: 450, currency: "USD" },
+              },
+            ],
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       order = service.get_order("ORDER_001")
@@ -171,7 +171,7 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
         .to_return(
           status: 200,
           body: { orders: [] }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       order = service.get_order("NONEXISTENT")
@@ -183,19 +183,19 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
   describe "#search_orders" do
     it "searches orders by location" do
       stub_request(:post, "#{base_url}/orders/search")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["location_ids"] == ["TEST_LOCATION_ID"]
-        }
+        end
         .to_return(
           status: 200,
           body: {
             orders: [
               { id: "ORDER_001", state: "COMPLETED" },
-              { id: "ORDER_002", state: "OPEN" }
-            ]
+              { id: "ORDER_002", state: "OPEN" },
+            ],
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       orders = service.search_orders
@@ -205,20 +205,20 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
 
     it "includes filters when provided" do
       filters = {
-        "state_filter" => { "states" => ["COMPLETED"] }
+        "state_filter" => { "states" => ["COMPLETED"] },
       }
 
       stub_request(:post, "#{base_url}/orders/search")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["query"]["filter"]["state_filter"]["states"] == ["COMPLETED"]
-        }
+        end
         .to_return(
           status: 200,
           body: {
-            orders: [{ id: "ORDER_001", state: "COMPLETED" }]
+            orders: [{ id: "ORDER_001", state: "COMPLETED" }],
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       orders = service.search_orders(filters: filters)
@@ -232,7 +232,7 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
         .to_return(
           status: 200,
           body: {}.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       orders = service.search_orders
@@ -244,27 +244,26 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
   describe "#update_order" do
     it "updates an order with version for optimistic concurrency" do
       stub_request(:put, "#{base_url}/orders/ORDER_001")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["order"]["version"] == 1 &&
             body["order"]["location_id"] == "TEST_LOCATION_ID"
-        }
+        end
         .to_return(
           status: 200,
           body: {
             order: {
               id: "ORDER_001",
               state: "COMPLETED",
-              version: 2
-            }
+              version: 2,
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       order = service.update_order("ORDER_001",
-        fields: { "state" => "COMPLETED" },
-        version: 1
-      )
+                                   fields: { "state" => "COMPLETED" },
+                                   version: 1)
 
       expect(order["state"]).to eq("COMPLETED")
       expect(order["version"]).to eq(2)
@@ -277,24 +276,24 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
         {
           "name" => "Latte",
           "quantity" => "2",
-          "base_price_money" => { "amount" => 450, "currency" => "USD" }
-        }
+          "base_price_money" => { "amount" => 450, "currency" => "USD" },
+        },
       ]
 
       stub_request(:post, "#{base_url}/orders/calculate")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["order"]["line_items"].size == 1
-        }
+        end
         .to_return(
           status: 200,
           body: {
             order: {
               line_items: line_items,
-              total_money: { amount: 900, currency: "USD" }
-            }
+              total_money: { amount: 900, currency: "USD" },
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       order = service.calculate_order(line_items: line_items)

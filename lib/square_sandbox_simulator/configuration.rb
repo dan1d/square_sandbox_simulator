@@ -60,7 +60,7 @@ module SquareSandboxSimulator
       load_locations_file.map do |l|
         {
           id: l["SQUARE_LOCATION_ID"],
-          name: l["SQUARE_LOCATION_NAME"]
+          name: l["SQUARE_LOCATION_NAME"],
         }
       end
     end
@@ -92,10 +92,10 @@ module SquareSandboxSimulator
 
       url = "#{environment}v2/locations/#{location_id}"
       response = RestClient.get(url, {
-        Authorization: "Bearer #{access_token}",
-        "Square-Version": square_version,
-        "Content-Type": "application/json"
-      })
+                                  Authorization: "Bearer #{access_token}",
+                                  "Square-Version": square_version,
+                                  "Content-Type": "application/json",
+                                })
       data = JSON.parse(response.body)
 
       @location_timezone = data.dig("location", "timezone") || DEFAULT_TIMEZONE
@@ -115,7 +115,7 @@ module SquareSandboxSimulator
         require "tzinfo"
         TZInfo::Timezone.get(tz).now
       rescue LoadError
-        old_tz = ENV["TZ"]
+        old_tz = ENV.fetch("TZ", nil)
         ENV["TZ"] = tz
         time = Time.now
         ENV["TZ"] = old_tz
@@ -183,11 +183,10 @@ module SquareSandboxSimulator
     def parse_log_level(level)
       case level.to_s.upcase
       when "DEBUG" then Logger::DEBUG
-      when "INFO"  then Logger::INFO
       when "WARN"  then Logger::WARN
       when "ERROR" then Logger::ERROR
       when "FATAL" then Logger::FATAL
-      else Logger::INFO
+      else Logger::INFO # default for "INFO" and unrecognized levels
       end
     end
   end

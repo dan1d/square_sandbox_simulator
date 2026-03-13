@@ -14,7 +14,7 @@ RSpec.describe SquareSandboxSimulator::Services::BaseService do
         .to_return(
           status: 200,
           body: { objects: [] }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.send(:request, :get, "catalog/list")
@@ -28,7 +28,7 @@ RSpec.describe SquareSandboxSimulator::Services::BaseService do
         .to_return(
           status: 200,
           body: { objects: [] }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.send(:request, :get, "catalog/list", params: { types: "ITEM" })
@@ -41,7 +41,7 @@ RSpec.describe SquareSandboxSimulator::Services::BaseService do
         .to_return(
           status: 200,
           body: "{}",
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.send(:request, :get, "https://custom.example.com/foo")
@@ -88,13 +88,13 @@ RSpec.describe SquareSandboxSimulator::Services::BaseService do
         .to_return(
           status: 200,
           body: { catalog_object: { id: "OBJ1" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.send(:request, :post, "catalog/object", payload: { "name" => "Test" })
 
-      expect(WebMock).to have_requested(:post, "#{base_url}/catalog/object")
-        .with { |req| JSON.parse(req.body).key?("idempotency_key") }
+      expect(WebMock).to(have_requested(:post, "#{base_url}/catalog/object")
+        .with { |req| JSON.parse(req.body).key?("idempotency_key") })
     end
 
     it "does not overwrite existing idempotency_key" do
@@ -102,14 +102,14 @@ RSpec.describe SquareSandboxSimulator::Services::BaseService do
         .to_return(
           status: 200,
           body: { catalog_object: { id: "OBJ1" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.send(:request, :post, "catalog/object",
-        payload: { "name" => "Test", "idempotency_key" => "my-custom-key" })
+                   payload: { "name" => "Test", "idempotency_key" => "my-custom-key" })
 
-      expect(WebMock).to have_requested(:post, "#{base_url}/catalog/object")
-        .with { |req| JSON.parse(req.body)["idempotency_key"] == "my-custom-key" }
+      expect(WebMock).to(have_requested(:post, "#{base_url}/catalog/object")
+        .with { |req| JSON.parse(req.body)["idempotency_key"] == "my-custom-key" })
     end
 
     it "does not inject idempotency_key for GET requests" do
@@ -130,15 +130,15 @@ RSpec.describe SquareSandboxSimulator::Services::BaseService do
           status: 404,
           body: {
             errors: [
-              { category: "INVALID_REQUEST_ERROR", code: "NOT_FOUND", detail: "Object not found" }
-            ]
+              { category: "INVALID_REQUEST_ERROR", code: "NOT_FOUND", detail: "Object not found" },
+            ],
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
-      expect {
+      expect do
         service.send(:request, :get, "catalog/object/INVALID")
-      }.to raise_error(SquareSandboxSimulator::ApiError, /HTTP 404.*Object not found/)
+      end.to raise_error(SquareSandboxSimulator::ApiError, /HTTP 404.*Object not found/)
     end
 
     it "raises ApiError on 500 server errors" do
@@ -147,15 +147,15 @@ RSpec.describe SquareSandboxSimulator::Services::BaseService do
           status: 500,
           body: {
             errors: [
-              { category: "API_ERROR", code: "INTERNAL_SERVER_ERROR", detail: "Something went wrong" }
-            ]
+              { category: "API_ERROR", code: "INTERNAL_SERVER_ERROR", detail: "Something went wrong" },
+            ],
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
-      expect {
+      expect do
         service.send(:request, :post, "orders", payload: {})
-      }.to raise_error(SquareSandboxSimulator::ApiError, /HTTP 500/)
+      end.to raise_error(SquareSandboxSimulator::ApiError, /HTTP 500/)
     end
 
     it "raises ApiError on invalid JSON response" do
@@ -163,12 +163,12 @@ RSpec.describe SquareSandboxSimulator::Services::BaseService do
         .to_return(
           status: 200,
           body: "not json at all",
-          headers: { "Content-Type" => "text/plain" }
+          headers: { "Content-Type" => "text/plain" },
         )
 
-      expect {
+      expect do
         service.send(:request, :get, "catalog/list")
-      }.to raise_error(SquareSandboxSimulator::ApiError, /Invalid JSON response/)
+      end.to raise_error(SquareSandboxSimulator::ApiError, /Invalid JSON response/)
     end
   end
 
@@ -188,11 +188,11 @@ RSpec.describe SquareSandboxSimulator::Services::BaseService do
     end
 
     it "reraises on specified HTTP codes" do
-      expect {
+      expect do
         service.send(:with_api_fallback, fallback: :default, reraise_on: [401]) do
           raise SquareSandboxSimulator::ApiError, "HTTP 401: unauthorized"
         end
-      }.to raise_error(SquareSandboxSimulator::ApiError, /401/)
+      end.to raise_error(SquareSandboxSimulator::ApiError, /401/)
     end
   end
 

@@ -14,9 +14,9 @@ RSpec.describe SquareSandboxSimulator::Models::Record do
 
     it "cannot be instantiated directly" do
       # Abstract classes don't have a table, so creating will raise
-      expect {
+      expect do
         described_class.create!
-      }.to raise_error(NotImplementedError)
+      end.to raise_error(NotImplementedError)
     end
 
     it "serves as base class for all models" do

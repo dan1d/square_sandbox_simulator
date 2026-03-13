@@ -35,7 +35,7 @@ RSpec.describe SquareSandboxSimulator::Models::Category, :db do
       cat = create(:category, :appetizers)
       create(:item, :buffalo_wings, category: cat)
       expect(cat.items.count).to eq(1)
-      expect { cat.destroy }.to change { SquareSandboxSimulator::Models::Item.count }.by(-1)
+      expect { cat.destroy }.to change(SquareSandboxSimulator::Models::Item, :count).by(-1)
     end
   end
 
@@ -43,12 +43,12 @@ RSpec.describe SquareSandboxSimulator::Models::Category, :db do
     let!(:bt) { create(:business_type, :restaurant) }
 
     it ".sorted orders by sort_order" do
-      cat_b = create(:category, name: "Desserts", sort_order: 3, business_type: bt)
-      cat_a = create(:category, name: "Appetizers", sort_order: 1, business_type: bt)
-      cat_c = create(:category, name: "Entrees", sort_order: 2, business_type: bt)
+      create(:category, name: "Desserts", sort_order: 3, business_type: bt)
+      create(:category, name: "Appetizers", sort_order: 1, business_type: bt)
+      create(:category, name: "Entrees", sort_order: 2, business_type: bt)
 
       sorted = described_class.sorted.pluck(:name)
-      expect(sorted).to eq(["Appetizers", "Entrees", "Desserts"])
+      expect(sorted).to eq(%w[Appetizers Entrees Desserts])
     end
 
     it ".with_items returns only categories that have items" do

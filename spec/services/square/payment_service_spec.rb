@@ -11,13 +11,13 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
   describe "#create_payment" do
     it "creates a card payment with sandbox nonce" do
       stub_request(:post, "#{base_url}/payments")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["source_id"] == "cnon:card-nonce-ok" &&
             body["amount_money"]["amount"] == 1500 &&
             body["order_id"] == "ORDER_001" &&
             body["location_id"] == "TEST_LOCATION_ID"
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -29,11 +29,11 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
               source_type: "CARD",
               card_details: {
                 status: "CAPTURED",
-                card: { card_brand: "VISA", last_4: "1111" }
-              }
-            }
+                card: { card_brand: "VISA", last_4: "1111" },
+              },
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       payment = service.create_payment(order_id: "ORDER_001", amount: 1500)
@@ -45,10 +45,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
 
     it "includes tip_money when tip_amount is provided" do
       stub_request(:post, "#{base_url}/payments")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["tip_money"]["amount"] == 300
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -56,10 +56,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
               id: "PAY_002",
               status: "COMPLETED",
               amount_money: { amount: 1500, currency: "USD" },
-              tip_money: { amount: 300, currency: "USD" }
-            }
+              tip_money: { amount: 300, currency: "USD" },
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       payment = service.create_payment(order_id: "ORDER_001", amount: 1500, tip_amount: 300)
@@ -69,14 +69,14 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
 
     it "does not include tip_money when tip_amount is zero" do
       stub_request(:post, "#{base_url}/payments")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           !body.key?("tip_money")
-        }
+        end
         .to_return(
           status: 200,
           body: { payment: { id: "PAY_003", status: "COMPLETED" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.create_payment(order_id: "ORDER_001", amount: 1000)
@@ -86,20 +86,20 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
 
     it "allows custom source_id" do
       stub_request(:post, "#{base_url}/payments")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["source_id"] == "cnon:card-nonce-rejected-cvv"
-        }
+        end
         .to_return(
           status: 200,
           body: { payment: { id: "PAY_004", status: "COMPLETED" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       payment = service.create_payment(
         order_id: "ORDER_001",
         amount: 1000,
-        source_id: "cnon:card-nonce-rejected-cvv"
+        source_id: "cnon:card-nonce-rejected-cvv",
       )
 
       expect(payment["id"]).to eq("PAY_004")
@@ -110,25 +110,25 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
         .to_return(
           status: 200,
           body: { payment: { id: "PAY_005", status: "COMPLETED" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.create_payment(order_id: "ORDER_001", amount: 500)
 
-      expect(WebMock).to have_requested(:post, "#{base_url}/payments")
-        .with { |req| JSON.parse(req.body).key?("idempotency_key") }
+      expect(WebMock).to(have_requested(:post, "#{base_url}/payments")
+        .with { |req| JSON.parse(req.body).key?("idempotency_key") })
     end
   end
 
   describe "#create_cash_payment" do
     it "creates a cash payment with EXTERNAL source" do
       stub_request(:post, "#{base_url}/payments")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["source_id"] == "EXTERNAL" &&
             body["external_details"]["type"] == "CASH" &&
             body["amount_money"]["amount"] == 2000
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -137,10 +137,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
               status: "COMPLETED",
               source_type: "EXTERNAL",
               external_details: { type: "CASH", source: "Cash Register" },
-              amount_money: { amount: 2000, currency: "USD" }
-            }
+              amount_money: { amount: 2000, currency: "USD" },
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       payment = service.create_cash_payment(order_id: "ORDER_001", amount: 2000)
@@ -152,14 +152,14 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
 
     it "includes location_id in cash payment" do
       stub_request(:post, "#{base_url}/payments")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["location_id"] == "TEST_LOCATION_ID"
-        }
+        end
         .to_return(
           status: 200,
           body: { payment: { id: "PAY_CASH_002", status: "COMPLETED" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.create_cash_payment(order_id: "ORDER_001", amount: 1000)
@@ -178,10 +178,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
               id: "PAY_001",
               status: "COMPLETED",
               amount_money: { amount: 1500, currency: "USD" },
-              card_details: { card: { card_brand: "VISA", last_4: "1111" } }
-            }
+              card_details: { card: { card_brand: "VISA", last_4: "1111" } },
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       payment = service.get_payment("PAY_001")
@@ -199,10 +199,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
           body: {
             payments: [
               { id: "PAY_001", status: "COMPLETED" },
-              { id: "PAY_002", status: "COMPLETED" }
-            ]
+              { id: "PAY_002", status: "COMPLETED" },
+            ],
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       payments = service.list_payments
@@ -215,7 +215,7 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
         .to_return(
           status: 200,
           body: {}.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       payments = service.list_payments
@@ -227,12 +227,12 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
   describe "#refund_payment" do
     it "creates a refund for a payment" do
       stub_request(:post, "#{base_url}/refunds")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["payment_id"] == "PAY_001" &&
             body["amount_money"]["amount"] == 500 &&
             body["reason"] == "Customer request"
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -241,16 +241,16 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
               payment_id: "PAY_001",
               status: "PENDING",
               amount_money: { amount: 500, currency: "USD" },
-              reason: "Customer request"
-            }
+              reason: "Customer request",
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       refund = service.refund_payment(
         payment_id: "PAY_001",
         amount: 500,
-        reason: "Customer request"
+        reason: "Customer request",
       )
 
       expect(refund["id"]).to eq("REFUND_001")
@@ -263,13 +263,13 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
         .to_return(
           status: 200,
           body: { refund: { id: "REFUND_002", status: "PENDING" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.refund_payment(payment_id: "PAY_001", amount: 1000, reason: "Defective")
 
-      expect(WebMock).to have_requested(:post, "#{base_url}/refunds")
-        .with { |req| JSON.parse(req.body).key?("idempotency_key") }
+      expect(WebMock).to(have_requested(:post, "#{base_url}/refunds")
+        .with { |req| JSON.parse(req.body).key?("idempotency_key") })
     end
   end
 
@@ -284,10 +284,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
               payment_id: "PAY_001",
               status: "COMPLETED",
               amount_money: { amount: 500, currency: "USD" },
-              reason: "Customer request"
-            }
+              reason: "Customer request",
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       refund = service.get_refund("REFUND_001")

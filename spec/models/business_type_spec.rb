@@ -28,7 +28,7 @@ RSpec.describe SquareSandboxSimulator::Models::BusinessType, :db do
     it "has_many categories with cascade delete" do
       bt = create(:business_type, :restaurant)
       create(:category, :appetizers, business_type: bt)
-      expect { bt.destroy }.to change { SquareSandboxSimulator::Models::Category.count }.by(-1)
+      expect { bt.destroy }.to change(SquareSandboxSimulator::Models::Category, :count).by(-1)
     end
 
     it "has_many items through categories" do

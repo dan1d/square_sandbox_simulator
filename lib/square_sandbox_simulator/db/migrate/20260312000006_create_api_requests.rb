@@ -20,7 +20,7 @@ class CreateApiRequests < ActiveRecord::Migration[8.0]
     add_index :api_requests, :square_location_id
     add_index :api_requests, :http_method
     add_index :api_requests, :resource_id
-    add_index :api_requests, [:resource_type, :resource_id]
+    add_index :api_requests, %i[resource_type resource_id]
     add_index :api_requests, :created_at
     add_index :api_requests, :response_status
   end

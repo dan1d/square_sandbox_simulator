@@ -20,7 +20,7 @@ module SquareSandboxSimulator
       scope :for_resource_id, ->(type, id) { where(resource_type: type, resource_id: id) }
 
       # Location scope — matches /locations/<id>/ or /locations/<id> (end of URL)
-      scope :for_location, ->(location_id) {
+      scope :for_location, lambda { |location_id|
         sanitized = sanitize_sql_like(location_id)
         where("url LIKE ?", "%/locations/#{sanitized}/%")
           .or(where("url LIKE ?", "%/locations/#{sanitized}"))

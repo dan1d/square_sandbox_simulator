@@ -2,6 +2,7 @@
 /.yardoc
 /_yardoc/
 /coverage/
+/.rubocop-*
 /doc/
 /pkg/
 /spec/reports/

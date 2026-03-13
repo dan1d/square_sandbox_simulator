@@ -11,11 +11,11 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
   describe "#create_team_member" do
     it "creates a team member with name" do
       stub_request(:post, "#{base_url}/team-members")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["team_member"]["given_name"] == "Alex" &&
             body["team_member"]["family_name"] == "Manager"
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -24,10 +24,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
               given_name: "Alex",
               family_name: "Manager",
               status: "ACTIVE",
-              created_at: "2024-01-01T00:00:00Z"
-            }
+              created_at: "2024-01-01T00:00:00Z",
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       member = service.create_team_member(given_name: "Alex", family_name: "Manager")
@@ -39,10 +39,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
 
     it "includes email when provided" do
       stub_request(:post, "#{base_url}/team-members")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["team_member"]["email_address"] == "alex@example.com"
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -50,14 +50,14 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
               id: "TM_002",
               given_name: "Alex",
               family_name: "Manager",
-              email_address: "alex@example.com"
-            }
+              email_address: "alex@example.com",
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       member = service.create_team_member(
-        given_name: "Alex", family_name: "Manager", email: "alex@example.com"
+        given_name: "Alex", family_name: "Manager", email: "alex@example.com",
       )
 
       expect(member["email_address"]).to eq("alex@example.com")
@@ -68,13 +68,13 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
         .to_return(
           status: 200,
           body: { team_member: { id: "TM_003" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.create_team_member(given_name: "Test", family_name: "User")
 
-      expect(WebMock).to have_requested(:post, "#{base_url}/team-members")
-        .with { |req| JSON.parse(req.body).key?("idempotency_key") }
+      expect(WebMock).to(have_requested(:post, "#{base_url}/team-members")
+        .with { |req| JSON.parse(req.body).key?("idempotency_key") })
     end
 
     it "handles API errors gracefully" do
@@ -83,35 +83,35 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
           status: 400,
           body: {
             errors: [
-              { category: "INVALID_REQUEST_ERROR", code: "BAD_REQUEST", detail: "Invalid email format" }
-            ]
+              { category: "INVALID_REQUEST_ERROR", code: "BAD_REQUEST", detail: "Invalid email format" },
+            ],
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
-      expect {
+      expect do
         service.create_team_member(given_name: "Bad", family_name: "Data", email: "not-an-email")
-      }.to raise_error(SquareSandboxSimulator::ApiError, /400/)
+      end.to raise_error(SquareSandboxSimulator::ApiError, /400/)
     end
   end
 
   describe "#search_team_members" do
     it "searches active team members at the configured location" do
       stub_request(:post, "#{base_url}/team-members/search")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["query"]["filter"]["location_ids"] == ["TEST_LOCATION_ID"] &&
             body["query"]["filter"]["status"] == "ACTIVE"
-        }
+        end
         .to_return(
           status: 200,
           body: {
             team_members: [
               { id: "TM_001", given_name: "Alex", family_name: "Manager", status: "ACTIVE" },
-              { id: "TM_002", given_name: "Jordan", family_name: "Server", status: "ACTIVE" }
-            ]
+              { id: "TM_002", given_name: "Jordan", family_name: "Server", status: "ACTIVE" },
+            ],
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       members = service.search_team_members
@@ -125,7 +125,7 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
         .to_return(
           status: 200,
           body: {}.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       members = service.search_team_members
@@ -144,7 +144,7 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
         .to_return(
           status: 200,
           body: { team_members: existing }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       result = service.ensure_team_members(count: 5)
@@ -156,21 +156,21 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
 
     it "creates missing team members to reach the target count" do
       existing = [
-        { "id" => "TM_001", "given_name" => "Alex", "family_name" => "Manager", "status" => "ACTIVE" }
+        { "id" => "TM_001", "given_name" => "Alex", "family_name" => "Manager", "status" => "ACTIVE" },
       ]
 
       stub_request(:post, "#{base_url}/team-members/search")
         .to_return(
           status: 200,
           body: { team_members: existing }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       stub_request(:post, "#{base_url}/team-members")
         .to_return(
           status: 200,
           body: { team_member: { id: "TM_NEW", given_name: "New", family_name: "Member" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       result = service.ensure_team_members(count: 3)
@@ -185,14 +185,14 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
         .to_return(
           status: 200,
           body: { team_members: [] }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       stub_request(:post, "#{base_url}/team-members")
         .to_return(
           status: 200,
           body: { team_member: { id: "TM_GEN", given_name: "Generic" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.ensure_team_members(count: 2)
@@ -224,14 +224,14 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
         .to_return(
           status: 200,
           body: { team_members: existing }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       stub_request(:post, "#{base_url}/team-members")
         .to_return(
           status: 200,
           body: { team_member: { id: "TM_FAKER", given_name: "Faker" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       result = service.ensure_team_members(count: 6)

@@ -20,10 +20,10 @@ module SquareSandboxSimulator
 
       def categories
         @categories ||= if db_connected?
-                           categories_from_db
-                         else
-                           load_json("categories")["categories"]
-                         end
+                          categories_from_db
+                        else
+                          load_json("categories")["categories"]
+                        end
       end
 
       def items
@@ -132,9 +132,9 @@ module SquareSandboxSimulator
 
         bt.categories.sorted.map do |cat|
           {
-            "name"        => cat.name,
-            "sort_order"  => cat.sort_order,
-            "description" => cat.description
+            "name" => cat.name,
+            "sort_order" => cat.sort_order,
+            "description" => cat.description,
           }
         end
       end
@@ -149,9 +149,9 @@ module SquareSandboxSimulator
                     .order("categories.sort_order", "items.name")
                     .map do |item|
           hash = {
-            "name"        => item.name,
-            "price"       => item.price,
-            "category"    => item.category.name
+            "name" => item.name,
+            "price" => item.price,
+            "category" => item.category.name,
           }
 
           # Include optional fields when present (mirrors factory traits)
@@ -189,9 +189,7 @@ module SquareSandboxSimulator
       def load_json(filename)
         path = File.join(data_path, "#{filename}.json")
 
-        unless File.exist?(path)
-          raise Error, "Data file not found: #{path}"
-        end
+        raise Error, "Data file not found: #{path}" unless File.exist?(path)
 
         JSON.parse(File.read(path))
       end

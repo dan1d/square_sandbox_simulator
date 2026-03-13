@@ -11,10 +11,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
   describe "#create_customer" do
     it "creates a customer with name" do
       stub_request(:post, "#{base_url}/customers")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["given_name"] == "John" && body["family_name"] == "Smith"
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -22,10 +22,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
               id: "CUST_001",
               given_name: "John",
               family_name: "Smith",
-              created_at: "2024-01-01T00:00:00Z"
-            }
+              created_at: "2024-01-01T00:00:00Z",
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       customer = service.create_customer(given_name: "John", family_name: "Smith")
@@ -37,10 +37,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
 
     it "includes email when provided" do
       stub_request(:post, "#{base_url}/customers")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["email_address"] == "john@example.com"
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -48,14 +48,14 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
               id: "CUST_002",
               given_name: "John",
               family_name: "Smith",
-              email_address: "john@example.com"
-            }
+              email_address: "john@example.com",
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       customer = service.create_customer(
-        given_name: "John", family_name: "Smith", email: "john@example.com"
+        given_name: "John", family_name: "Smith", email: "john@example.com",
       )
 
       expect(customer["email_address"]).to eq("john@example.com")
@@ -63,10 +63,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
 
     it "includes phone when provided" do
       stub_request(:post, "#{base_url}/customers")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["phone_number"] == "+15551234567"
-        }
+        end
         .to_return(
           status: 200,
           body: {
@@ -74,14 +74,14 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
               id: "CUST_003",
               given_name: "Jane",
               family_name: "Doe",
-              phone_number: "+15551234567"
-            }
+              phone_number: "+15551234567",
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       customer = service.create_customer(
-        given_name: "Jane", family_name: "Doe", phone: "+15551234567"
+        given_name: "Jane", family_name: "Doe", phone: "+15551234567",
       )
 
       expect(customer["phone_number"]).to eq("+15551234567")
@@ -92,13 +92,13 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
         .to_return(
           status: 200,
           body: { customer: { id: "CUST_004" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.create_customer(given_name: "Test", family_name: "User")
 
-      expect(WebMock).to have_requested(:post, "#{base_url}/customers")
-        .with { |req| JSON.parse(req.body).key?("idempotency_key") }
+      expect(WebMock).to(have_requested(:post, "#{base_url}/customers")
+        .with { |req| JSON.parse(req.body).key?("idempotency_key") })
     end
   end
 
@@ -110,10 +110,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
           body: {
             customers: [
               { id: "CUST_001", given_name: "John", family_name: "Smith" },
-              { id: "CUST_002", given_name: "Jane", family_name: "Doe" }
-            ]
+              { id: "CUST_002", given_name: "Jane", family_name: "Doe" },
+            ],
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       customers = service.list_customers
@@ -127,7 +127,7 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
         .to_return(
           status: 200,
           body: {}.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       customers = service.list_customers
@@ -147,10 +147,10 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
               given_name: "John",
               family_name: "Smith",
               email_address: "john@example.com",
-              phone_number: "+15551000001"
-            }
+              phone_number: "+15551000001",
+            },
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       customer = service.get_customer("CUST_001")
@@ -165,15 +165,15 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
           status: 404,
           body: {
             errors: [
-              { category: "INVALID_REQUEST_ERROR", code: "NOT_FOUND", detail: "Customer not found" }
-            ]
+              { category: "INVALID_REQUEST_ERROR", code: "NOT_FOUND", detail: "Customer not found" },
+            ],
           }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
-      expect {
+      expect do
         service.get_customer("NONEXISTENT")
-      }.to raise_error(SquareSandboxSimulator::ApiError, /404/)
+      end.to raise_error(SquareSandboxSimulator::ApiError, /404/)
     end
   end
 
@@ -187,7 +187,7 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
         .to_return(
           status: 200,
           body: { customers: existing }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       result = service.ensure_customers(count: 20)
@@ -199,21 +199,21 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
 
     it "creates missing customers to reach the target count" do
       existing = [
-        { "id" => "CUST_001", "given_name" => "John", "family_name" => "Smith" }
+        { "id" => "CUST_001", "given_name" => "John", "family_name" => "Smith" },
       ]
 
       stub_request(:get, "#{base_url}/customers")
         .to_return(
           status: 200,
           body: { customers: existing }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       stub_request(:post, "#{base_url}/customers")
         .to_return(
           status: 200,
           body: { customer: { id: "CUST_NEW", given_name: "Jane", family_name: "Doe" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       result = service.ensure_customers(count: 3)
@@ -228,18 +228,18 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
         .to_return(
           status: 200,
           body: { customers: [] }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       stub_request(:post, "#{base_url}/customers")
-        .with { |req|
+        .with do |req|
           body = JSON.parse(req.body)
           body["given_name"] == "John" && body["family_name"] == "Smith"
-        }
+        end
         .to_return(
           status: 200,
           body: { customer: { id: "CUST_001", given_name: "John", family_name: "Smith" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       # Stub remaining customer creates
@@ -247,7 +247,7 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
         .to_return(
           status: 200,
           body: { customer: { id: "CUST_GEN", given_name: "Generic" } }.to_json,
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.ensure_customers(count: 1)
@@ -267,7 +267,7 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
         .to_return(
           status: 200,
           body: "{}",
-          headers: { "Content-Type" => "application/json" }
+          headers: { "Content-Type" => "application/json" },
         )
 
       service.delete_customer("CUST_001")

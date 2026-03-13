@@ -22,7 +22,7 @@ class CreateSimulatedOrders < ActiveRecord::Migration[8.0]
     end
 
     # Unique per location -- prevents duplicate inserts on retry
-    add_index :simulated_orders, [:square_location_id, :square_order_id],
+    add_index :simulated_orders, %i[square_location_id square_order_id],
               unique: true,
               where: "square_order_id IS NOT NULL",
               name: "idx_simulated_orders_location_square_unique"

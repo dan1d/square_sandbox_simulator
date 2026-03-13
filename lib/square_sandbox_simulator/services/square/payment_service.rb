@@ -18,28 +18,25 @@ module SquareSandboxSimulator
             "source_id" => source_id,
             "amount_money" => {
               "amount" => amount,
-              "currency" => "USD"
+              "currency" => "USD",
             },
             "order_id" => order_id,
-            "location_id" => config.location_id
+            "location_id" => config.location_id,
           }
 
-          if tip_amount > 0
+          if tip_amount.positive?
             payload["tip_money"] = {
               "amount" => tip_amount,
-              "currency" => "USD"
+              "currency" => "USD",
             }
           end
 
           response = request(:post, "payments",
-            payload: payload,
-            resource_type: "Payment"
-          )
+                             payload: payload,
+                             resource_type: "Payment")
 
           payment = response&.dig("payment")
-          if payment
-            logger.info "Payment created: #{payment['id']} (status: #{payment['status']})"
-          end
+          logger.info "Payment created: #{payment["id"]} (status: #{payment["status"]})" if payment
 
           payment
         end
@@ -55,25 +52,22 @@ module SquareSandboxSimulator
             "source_id" => "EXTERNAL",
             "external_details" => {
               "type" => "CASH",
-              "source" => "Cash Register"
+              "source" => "Cash Register",
             },
             "amount_money" => {
               "amount" => amount,
-              "currency" => "USD"
+              "currency" => "USD",
             },
             "order_id" => order_id,
-            "location_id" => config.location_id
+            "location_id" => config.location_id,
           }
 
           response = request(:post, "payments",
-            payload: payload,
-            resource_type: "Payment"
-          )
+                             payload: payload,
+                             resource_type: "Payment")
 
           payment = response&.dig("payment")
-          if payment
-            logger.info "Cash payment created: #{payment['id']}"
-          end
+          logger.info "Cash payment created: #{payment["id"]}" if payment
 
           payment
         end
@@ -84,9 +78,8 @@ module SquareSandboxSimulator
         def get_payment(payment_id)
           logger.info "Fetching payment: #{payment_id}"
           response = request(:get, "payments/#{payment_id}",
-            resource_type: "Payment",
-            resource_id: payment_id
-          )
+                             resource_type: "Payment",
+                             resource_id: payment_id)
           response&.dig("payment")
         end
 
@@ -112,20 +105,17 @@ module SquareSandboxSimulator
             "payment_id" => payment_id,
             "amount_money" => {
               "amount" => amount,
-              "currency" => "USD"
+              "currency" => "USD",
             },
-            "reason" => reason
+            "reason" => reason,
           }
 
           response = request(:post, "refunds",
-            payload: payload,
-            resource_type: "Refund"
-          )
+                             payload: payload,
+                             resource_type: "Refund")
 
           refund = response&.dig("refund")
-          if refund
-            logger.info "Refund created: #{refund['id']} (status: #{refund['status']})"
-          end
+          logger.info "Refund created: #{refund["id"]} (status: #{refund["status"]})" if refund
 
           refund
         end
@@ -136,9 +126,8 @@ module SquareSandboxSimulator
         def get_refund(refund_id)
           logger.info "Fetching refund: #{refund_id}"
           response = request(:get, "refunds/#{refund_id}",
-            resource_type: "Refund",
-            resource_id: refund_id
-          )
+                             resource_type: "Refund",
+                             resource_id: refund_id)
           response&.dig("refund")
         end
       end

@@ -7,7 +7,7 @@ FactoryBot.define do
     order_count { 0 }
     payment_count { 0 }
     refund_count { 0 }
-    total_revenue { 0 }      # cents
+    total_revenue { 0 } # cents
     total_tax { 0 }           # cents
     total_tips { 0 }          # cents
     total_discounts { 0 }     # cents
@@ -28,7 +28,7 @@ FactoryBot.define do
           "by_dining_option" => { "HERE" => 55, "TO_GO" => 20, "DELIVERY" => 10 },
           "by_tender" => { "Cash" => 25, "Credit Card" => 55, "Debit Card" => 10 },
           "revenue_by_meal_period" => { "breakfast" => 45_000, "lunch" => 180_000, "dinner" => 200_000 },
-          "revenue_by_dining_option" => { "HERE" => 280_000, "TO_GO" => 95_000, "DELIVERY" => 50_000 }
+          "revenue_by_dining_option" => { "HERE" => 280_000, "TO_GO" => 95_000, "DELIVERY" => 50_000 },
         }
       end
     end
@@ -48,7 +48,7 @@ FactoryBot.define do
           "by_dining_option" => { "HERE" => 8, "TO_GO" => 4 },
           "by_tender" => { "Cash" => 4, "Credit Card" => 8 },
           "revenue_by_meal_period" => { "lunch" => 18_000, "dinner" => 30_000 },
-          "revenue_by_dining_option" => { "HERE" => 32_000, "TO_GO" => 16_000 }
+          "revenue_by_dining_option" => { "HERE" => 32_000, "TO_GO" => 16_000 },
         }
       end
     end

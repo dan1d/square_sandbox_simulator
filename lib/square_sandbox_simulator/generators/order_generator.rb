@@ -14,7 +14,7 @@ module SquareSandboxSimulator
         lunch: { hours: 11..14, weight: 30, avg_items: 3..7, avg_party: 1..4 },
         happy_hour: { hours: 15..17, weight: 10, avg_items: 3..6, avg_party: 2..5 },
         dinner: { hours: 17..21, weight: 35, avg_items: 4..9, avg_party: 2..6 },
-        late_night: { hours: 21..23, weight: 10, avg_items: 3..6, avg_party: 1..3 }
+        late_night: { hours: 21..23, weight: 10, avg_items: 3..6, avg_party: 1..3 },
       }.freeze
 
       # Dining option distributions by meal period
@@ -23,14 +23,14 @@ module SquareSandboxSimulator
         lunch: { "HERE" => 35, "TO_GO" => 45, "DELIVERY" => 20 },
         happy_hour: { "HERE" => 80, "TO_GO" => 15, "DELIVERY" => 5 },
         dinner: { "HERE" => 70, "TO_GO" => 15, "DELIVERY" => 15 },
-        late_night: { "HERE" => 50, "TO_GO" => 30, "DELIVERY" => 20 }
+        late_night: { "HERE" => 50, "TO_GO" => 30, "DELIVERY" => 20 },
       }.freeze
 
       # Tip percentages by dining option
       TIP_RATES = {
         "HERE" => { min: 15, max: 25 },
         "TO_GO" => { min: 0, max: 15 },
-        "DELIVERY" => { min: 10, max: 20 }
+        "DELIVERY" => { min: 10, max: 20 },
       }.freeze
 
       # Order patterns by day of week
@@ -38,22 +38,22 @@ module SquareSandboxSimulator
         weekday: { min: 40, max: 60 },
         friday: { min: 70, max: 100 },
         saturday: { min: 80, max: 120 },
-        sunday: { min: 50, max: 80 }
+        sunday: { min: 50, max: 80 },
       }.freeze
 
       # Category preferences by meal period
       CATEGORY_PREFERENCES = {
-        breakfast: %w[Brunch Drinks Sides Pastries Breakfast Coffee\ &\ Espresso],
-        lunch: %w[Appetizers Soups\ &\ Salads Entrees Sides Drinks Sandwiches],
-        happy_hour: %w[Appetizers Cocktails Draft\ Beer Wine Bar\ Snacks Drinks],
+        breakfast: ["Brunch", "Drinks", "Sides", "Pastries", "Breakfast", "Coffee & Espresso"],
+        lunch: ["Appetizers", "Soups & Salads", "Entrees", "Sides", "Drinks", "Sandwiches"],
+        happy_hour: ["Appetizers", "Cocktails", "Draft Beer", "Wine", "Bar Snacks", "Drinks"],
         dinner: %w[Appetizers Entrees Sides Desserts Drinks],
-        late_night: %w[Appetizers Entrees Desserts Drinks Bar\ Snacks]
+        late_night: ["Appetizers", "Entrees", "Desserts", "Drinks", "Bar Snacks"],
       }.freeze
 
       # Discount application probabilities
       DISCOUNT_PROBABILITIES = {
         order_discount: 0.12,
-        line_item_discount: 0.08
+        line_item_discount: 0.08,
       }.freeze
 
       # Card vs cash payment split
@@ -78,7 +78,7 @@ module SquareSandboxSimulator
           by_dining: {},
           refunds: { total: 0, full: 0, partial: 0, amount: 0 },
           cash_payments: 0,
-          card_payments: 0
+          card_payments: 0,
         }
       end
 
@@ -92,7 +92,7 @@ module SquareSandboxSimulator
         logger.info "=" * 60
         logger.info "Generating realistic day: #{date}"
         logger.info "    Target orders: #{count}"
-        logger.info "    Day: #{date.strftime('%A')}"
+        logger.info "    Day: #{date.strftime("%A")}"
         logger.info "=" * 60
 
         data = fetch_required_data
@@ -114,7 +114,7 @@ module SquareSandboxSimulator
               data: data,
               order_num: i + 1,
               total_in_period: period_count,
-              order_time: order_time
+              order_time: order_time,
             )
 
             if order
@@ -125,7 +125,7 @@ module SquareSandboxSimulator
         end
 
         # Process refunds for some orders
-        process_refunds(orders) if refund_percentage > 0
+        process_refunds(orders) if refund_percentage.positive?
 
         # Generate daily summary for audit trail
         generate_daily_summary(date)
@@ -166,7 +166,7 @@ module SquareSandboxSimulator
             data: data,
             order_num: i + 1,
             total_in_period: count,
-            order_time: order_time
+            order_time: order_time,
           )
 
           if order
@@ -176,7 +176,7 @@ module SquareSandboxSimulator
         end
 
         # Process refunds for some orders
-        process_refunds(orders) if refund_percentage > 0
+        process_refunds(orders) if refund_percentage.positive?
 
         # Generate daily summary for audit trail
         generate_daily_summary(date)
@@ -236,7 +236,7 @@ module SquareSandboxSimulator
           items_by_category: items_by_category,
           customers: customers,
           discounts: discounts,
-          taxes: taxes
+          taxes: taxes,
         }
       end
 
@@ -262,7 +262,7 @@ module SquareSandboxSimulator
 
           {
             "catalog_object_id" => var[:variation_id],
-            "quantity" => quantity.to_s
+            "quantity" => quantity.to_s,
           }
         end
 
@@ -274,7 +274,7 @@ module SquareSandboxSimulator
           order_taxes << {
             "uid" => uid,
             "catalog_object_id" => tax["id"],
-            "scope" => "ORDER"
+            "scope" => "ORDER",
           }
         end
 
@@ -282,12 +282,12 @@ module SquareSandboxSimulator
         order_discounts = []
         if data[:discounts].any? && rand < DISCOUNT_PROBABILITIES[:order_discount]
           disc = data[:discounts].sample
-          disc_data = disc["discount_data"] || {}
+          disc["discount_data"] || {}
 
           discount_entry = {
             "uid" => "disc_#{SecureRandom.hex(4)}",
             "catalog_object_id" => disc["id"],
-            "scope" => "ORDER"
+            "scope" => "ORDER",
           }
           order_discounts << discount_entry
         end
@@ -297,7 +297,7 @@ module SquareSandboxSimulator
           line_items: line_items,
           discounts: order_discounts,
           taxes: order_taxes,
-          customer_id: customer&.dig("id")
+          customer_id: customer&.dig("id"),
         )
 
         return nil unless order && order["id"]
@@ -317,13 +317,13 @@ module SquareSandboxSimulator
                       order_id: order_id,
                       amount: subtotal,
                       source_id: "cnon:card-nonce-ok",
-                      tip_amount: tip_amount
+                      tip_amount: tip_amount,
                     )
                   else
                     # Cash payment (no tip tracking for cash)
                     services.payment.create_cash_payment(
                       order_id: order_id,
-                      amount: subtotal
+                      amount: subtotal,
                     )
                   end
 
@@ -332,8 +332,8 @@ module SquareSandboxSimulator
           return nil
         end
 
-        logger.info "  Payment: #{payment['id']} ($#{'%.2f' % (subtotal / 100.0)}" \
-                    "#{tip_amount > 0 ? " + $#{'%.2f' % (tip_amount / 100.0)} tip" : ''})"
+        logger.info "  Payment: #{payment["id"]} ($#{format("%.2f", subtotal / 100.0)}" \
+                    "#{" + $#{format("%.2f", tip_amount / 100.0)} tip" if tip_amount.positive?})"
 
         # Attach metadata for tracking
         order["_metadata"] = {
@@ -343,7 +343,7 @@ module SquareSandboxSimulator
           tip: tip_amount,
           order_time: order_time,
           payment_id: payment["id"],
-          payment_type: payment["source_type"] || (payment.dig("external_details", "type") == "CASH" ? "CASH" : "CARD")
+          payment_type: payment["source_type"] || (payment.dig("external_details", "type") == "CASH" ? "CASH" : "CARD"),
         }
 
         # Track in audit DB
@@ -409,13 +409,13 @@ module SquareSandboxSimulator
             result = services.payment.refund_payment(
               payment_id: payment_id,
               amount: payment_amount,
-              reason: reason
+              reason: reason,
             )
             if result
               @stats[:refunds][:total] += 1
               @stats[:refunds][:full] += 1
               @stats[:refunds][:amount] += payment_amount
-              logger.info "  Full refund: Order #{order_id} - $#{'%.2f' % (payment_amount / 100.0)} (#{reason})"
+              logger.info "  Full refund: Order #{order_id} - $#{format("%.2f", payment_amount / 100.0)} (#{reason})"
               track_refund(order_id)
             end
           rescue StandardError => e
@@ -429,14 +429,14 @@ module SquareSandboxSimulator
             result = services.payment.refund_payment(
               payment_id: payment_id,
               amount: refund_amount,
-              reason: reason
+              reason: reason,
             )
             if result
               @stats[:refunds][:total] += 1
               @stats[:refunds][:partial] += 1
               @stats[:refunds][:amount] += refund_amount
-              logger.info "  Partial refund: Order #{order_id} - $#{'%.2f' % (refund_amount / 100.0)} " \
-                          "of $#{'%.2f' % (payment_amount / 100.0)} (#{reason})"
+              logger.info "  Partial refund: Order #{order_id} - $#{format("%.2f", refund_amount / 100.0)} " \
+                          "of $#{format("%.2f", payment_amount / 100.0)} (#{reason})"
               track_refund(order_id)
             end
           rescue StandardError => e
@@ -536,9 +536,9 @@ module SquareSandboxSimulator
         logger.info "ORDER GENERATION SUMMARY"
         logger.info "=" * 60
         logger.info "  Total Orders:   #{@stats[:orders]}"
-        logger.info "  Revenue:        $#{'%.2f' % (@stats[:revenue] / 100.0)}"
-        logger.info "  Tips:           $#{'%.2f' % (@stats[:tips] / 100.0)}"
-        logger.info "  Tax:            $#{'%.2f' % (@stats[:tax] / 100.0)}"
+        logger.info "  Revenue:        $#{format("%.2f", @stats[:revenue] / 100.0)}"
+        logger.info "  Tips:           $#{format("%.2f", @stats[:tips] / 100.0)}"
+        logger.info "  Tax:            $#{format("%.2f", @stats[:tax] / 100.0)}"
         logger.info "  Card Payments:  #{@stats[:card_payments]}"
         logger.info "  Cash Payments:  #{@stats[:cash_payments]}"
 
@@ -558,11 +558,11 @@ module SquareSandboxSimulator
           end
         end
 
-        if @stats[:refunds][:total] > 0
+        if @stats[:refunds][:total].positive?
           logger.info ""
           logger.info "  Refunds: #{@stats[:refunds][:total]} " \
                       "(#{@stats[:refunds][:full]} full, #{@stats[:refunds][:partial]} partial) " \
-                      "$#{'%.2f' % (@stats[:refunds][:amount] / 100.0)}"
+                      "$#{format("%.2f", @stats[:refunds][:amount] / 100.0)}"
         end
 
         logger.info "=" * 60
@@ -590,7 +590,7 @@ module SquareSandboxSimulator
           tax_amount: tax,
           tip_amount: tip,
           discount_amount: discount,
-          metadata: order["_metadata"]
+          metadata: order["_metadata"],
         )
 
         # Track payment
@@ -603,7 +603,7 @@ module SquareSandboxSimulator
             square_payment_id: payment_id,
             tender_name: payment_type == "CASH" ? "Cash" : "Card",
             status: "SUCCESS",
-            amount: total + tip
+            amount: total + tip,
           )
         end
       rescue StandardError => e

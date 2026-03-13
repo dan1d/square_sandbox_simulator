@@ -15,12 +15,12 @@ module SquareSandboxSimulator
       scope :active, -> { where(active: true) }
       scope :inactive, -> { where(active: false) }
 
-      scope :for_business_type, ->(key) {
+      scope :for_business_type, lambda { |key|
         joins(category: :business_type)
           .where(business_types: { key: key })
       }
 
-      scope :in_category, ->(category_name) {
+      scope :in_category, lambda { |category_name|
         joins(:category).where(categories: { name: category_name })
       }
 
