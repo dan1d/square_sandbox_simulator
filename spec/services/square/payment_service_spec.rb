@@ -273,6 +273,133 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
     end
   end
 
+  describe "#create_payment with nil response" do
+    it "returns nil when response has no payment key" do
+      stub_request(:post, "#{base_url}/payments")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      payment = service.create_payment(order_id: "ORDER_001", amount: 1000)
+
+      expect(payment).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      stub_request(:post, "#{base_url}/payments")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      payment = service.create_payment(order_id: "ORDER_001", amount: 1000)
+
+      expect(payment).to be_nil
+    end
+  end
+
+  describe "#create_cash_payment with nil response" do
+    it "returns nil when response has no payment key" do
+      stub_request(:post, "#{base_url}/payments")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      payment = service.create_cash_payment(order_id: "ORDER_001", amount: 1000)
+
+      expect(payment).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      stub_request(:post, "#{base_url}/payments")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      payment = service.create_cash_payment(order_id: "ORDER_001", amount: 1000)
+
+      expect(payment).to be_nil
+    end
+  end
+
+  describe "#get_payment with nil response" do
+    it "returns nil when response has no payment key" do
+      stub_request(:get, "#{base_url}/payments/PAY_EMPTY")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      payment = service.get_payment("PAY_EMPTY")
+
+      expect(payment).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      stub_request(:get, "#{base_url}/payments/PAY_NIL")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      payment = service.get_payment("PAY_NIL")
+
+      expect(payment).to be_nil
+    end
+  end
+
+  describe "#list_payments with nil response" do
+    it "returns empty array when response body is empty" do
+      stub_request(:get, "#{base_url}/payments")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      payments = service.list_payments
+
+      expect(payments).to eq([])
+    end
+  end
+
+  describe "#refund_payment with nil response" do
+    it "returns nil when response has no refund key" do
+      stub_request(:post, "#{base_url}/refunds")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      refund = service.refund_payment(payment_id: "PAY_001", amount: 500, reason: "Test")
+
+      expect(refund).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      stub_request(:post, "#{base_url}/refunds")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      refund = service.refund_payment(payment_id: "PAY_001", amount: 500, reason: "Test")
+
+      expect(refund).to be_nil
+    end
+  end
+
   describe "#get_refund" do
     it "fetches a single refund" do
       stub_request(:get, "#{base_url}/refunds/REFUND_001")
@@ -294,6 +421,32 @@ RSpec.describe SquareSandboxSimulator::Services::Square::PaymentService do
 
       expect(refund["id"]).to eq("REFUND_001")
       expect(refund["status"]).to eq("COMPLETED")
+    end
+
+    it "returns nil when response has no refund key" do
+      stub_request(:get, "#{base_url}/refunds/REFUND_EMPTY")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      refund = service.get_refund("REFUND_EMPTY")
+
+      expect(refund).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      stub_request(:get, "#{base_url}/refunds/REFUND_NIL")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      refund = service.get_refund("REFUND_NIL")
+
+      expect(refund).to be_nil
     end
   end
 end

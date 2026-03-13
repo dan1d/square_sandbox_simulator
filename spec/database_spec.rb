@@ -458,6 +458,15 @@ RSpec.describe SquareSandboxSimulator::Database do
         expect(result).not_to include("admin")
       end
 
+      it "masks user but leaves password nil when URL has user without password" do
+        result = described_class.send(:sanitize_url, "postgres://user@localhost:5432/db")
+
+        expect(result).to eq("postgres://***@localhost:5432/db")
+        expect(result).not_to include("user@")
+        # Ensure no password placeholder is injected
+        expect(result).not_to include("***:***")
+      end
+
       it "returns the URL unchanged when there are no credentials" do
         url = "postgres://localhost:5432/mydb"
         result = described_class.send(:sanitize_url, url)
@@ -483,6 +492,15 @@ RSpec.describe SquareSandboxSimulator::Database do
   describe "TEST_DATABASE" do
     it "is square_simulator_test" do
       expect(described_class::TEST_DATABASE).to eq("square_simulator_test")
+    end
+  end
+
+  describe ".sanitize_url with user-only URI" do
+    it "masks user in URL that has a user component" do
+      result = described_class.send(:sanitize_url, "postgres://myuser@localhost:5432/mydb")
+
+      expect(result).to include("***@")
+      expect(result).not_to include("myuser")
     end
   end
 end

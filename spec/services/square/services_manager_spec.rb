@@ -71,6 +71,14 @@ RSpec.describe SquareSandboxSimulator::Services::Square::ServicesManager do
     end
   end
 
+  describe "default configuration fallback" do
+    it "uses SquareSandboxSimulator.configuration when config is nil" do
+      manager_no_config = described_class.new
+
+      expect(manager_no_config.config).to eq(SquareSandboxSimulator.configuration)
+    end
+  end
+
   describe "configuration passthrough" do
     it "passes config to each service" do
       expect(manager.catalog.config).to eq(config)
@@ -78,6 +86,39 @@ RSpec.describe SquareSandboxSimulator::Services::Square::ServicesManager do
       expect(manager.payment.config).to eq(config)
       expect(manager.customer.config).to eq(config)
       expect(manager.team.config).to eq(config)
+    end
+  end
+
+  describe "thread_safe_memoize race condition (second return inside mutex)" do
+    it "returns the already-set value when another thread wins the race" do
+      # Pre-set the instance variable to simulate another thread having set it
+      # between the fast path check and the mutex acquisition
+      existing_catalog = SquareSandboxSimulator::Services::Square::CatalogService.new(config: config)
+      manager.instance_variable_set(:@catalog, existing_catalog)
+
+      # Now call catalog -- fast path returns the existing value
+      result = manager.catalog
+      expect(result).to be(existing_catalog)
+
+      # To exercise the second `return value if value` inside the mutex,
+      # we need to bypass the fast path. We do this by temporarily clearing
+      # the ivar, then having the mutex block find it set.
+      fresh_manager = described_class.new(config: config)
+
+      # Simulate: fast path sees nil, then inside mutex another value appears
+      allow(fresh_manager).to receive(:instance_variable_get).and_call_original
+      call_count = 0
+      allow(fresh_manager).to receive(:instance_variable_get).with(:@catalog) do
+        call_count += 1
+        if call_count == 1
+          nil # fast path: not set yet
+        else
+          existing_catalog # inside mutex: another thread set it
+        end
+      end
+
+      result = fresh_manager.catalog
+      expect(result).to be(existing_catalog)
     end
   end
 end

@@ -270,6 +270,96 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
     end
   end
 
+  describe "#create_order with nil response" do
+    let(:line_items) do
+      [{ "name" => "Latte", "quantity" => "1", "base_price_money" => { "amount" => 450, "currency" => "USD" } }]
+    end
+
+    it "returns nil when response has no order key" do
+      stub_request(:post, "#{base_url}/orders")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      order = service.create_order(line_items: line_items)
+
+      expect(order).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      stub_request(:post, "#{base_url}/orders")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      order = service.create_order(line_items: line_items)
+
+      expect(order).to be_nil
+    end
+  end
+
+  describe "#get_order with nil response" do
+    it "returns nil when response is nil (empty body)" do
+      stub_request(:post, "#{base_url}/orders/batch-retrieve")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      order = service.get_order("ORDER_NIL")
+
+      expect(order).to be_nil
+    end
+  end
+
+  describe "#search_orders with nil response" do
+    it "returns empty array when response is nil (empty body)" do
+      stub_request(:post, "#{base_url}/orders/search")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      orders = service.search_orders
+
+      expect(orders).to eq([])
+    end
+  end
+
+  describe "#update_order with nil response" do
+    it "returns nil when response has no order key" do
+      stub_request(:put, "#{base_url}/orders/ORDER_EMPTY")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      order = service.update_order("ORDER_EMPTY", fields: { "state" => "COMPLETED" }, version: 1)
+
+      expect(order).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      stub_request(:put, "#{base_url}/orders/ORDER_NIL")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      order = service.update_order("ORDER_NIL", fields: { "state" => "COMPLETED" }, version: 1)
+
+      expect(order).to be_nil
+    end
+  end
+
   describe "#calculate_order" do
     it "calculates order totals without creating" do
       line_items = [
@@ -299,6 +389,40 @@ RSpec.describe SquareSandboxSimulator::Services::Square::OrderService do
       order = service.calculate_order(line_items: line_items)
 
       expect(order["total_money"]["amount"]).to eq(900)
+    end
+
+    it "returns nil when response has no order key" do
+      line_items = [
+        { "name" => "Latte", "quantity" => "1", "base_price_money" => { "amount" => 450, "currency" => "USD" } },
+      ]
+
+      stub_request(:post, "#{base_url}/orders/calculate")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      order = service.calculate_order(line_items: line_items)
+
+      expect(order).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      line_items = [
+        { "name" => "Latte", "quantity" => "1", "base_price_money" => { "amount" => 450, "currency" => "USD" } },
+      ]
+
+      stub_request(:post, "#{base_url}/orders/calculate")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      order = service.calculate_order(line_items: line_items)
+
+      expect(order).to be_nil
     end
   end
 end

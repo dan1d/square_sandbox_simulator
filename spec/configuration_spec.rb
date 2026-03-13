@@ -154,6 +154,25 @@ RSpec.describe SquareSandboxSimulator::Configuration do
 
       expect(config.instance_variable_get(:@log_level)).to eq(Logger::FATAL)
     end
+
+    it "parses LOG_LEVEL=ERROR correctly" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_ID", nil).and_return("LOC")
+      allow(ENV).to receive(:fetch).with("SQUARE_ACCESS_TOKEN", nil).and_return("TOKEN")
+      allow(ENV).to receive(:fetch).with("SQUARE_ENVIRONMENT", anything).and_return("https://connect.squareupsandbox.com/")
+      allow(ENV).to receive(:fetch).with("SQUARE_VERSION", anything).and_return("2024-01-18")
+      allow(ENV).to receive(:fetch).with("LOG_LEVEL", anything).and_return("ERROR")
+      allow(ENV).to receive(:fetch).with("TAX_RATE", anything).and_return("8.25")
+      allow(ENV).to receive(:fetch).with("BUSINESS_TYPE", anything).and_return("restaurant")
+      allow(ENV).to receive(:fetch).with("DATABASE_URL", nil).and_return(nil)
+      allow(ENV).to receive(:fetch).with("SQUARE_LOCATION_NAME", nil).and_return(nil)
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(described_class::LOCATIONS_FILE).and_return(false)
+
+      config = described_class.new
+
+      expect(config.instance_variable_get(:@log_level)).to eq(Logger::ERROR)
+    end
   end
 
   describe "#validate!" do

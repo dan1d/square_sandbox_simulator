@@ -43,5 +43,5 @@ loader = Zeitwerk::Loader.for_gem
 loader.ignore(File.expand_path("square_sandbox_simulator/db", __dir__))
 loader.setup
 
-# Eager load in production
-loader.eager_load if ENV["RACK_ENV"] == "production"
+# Eager load all autoloaded constants
+loader.eager_load

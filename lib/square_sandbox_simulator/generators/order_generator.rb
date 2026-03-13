@@ -347,7 +347,7 @@ module SquareSandboxSimulator
         }
 
         # Track in audit DB
-        track_simulated_order(order, period: period, dining: dining, date: order_time&.to_date || Date.today)
+        track_simulated_order(order, period: period, dining: dining, date: order_time.to_date)
 
         order
       end

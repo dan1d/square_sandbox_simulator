@@ -305,6 +305,269 @@ RSpec.describe "SquareSandboxSimulator::Generators::DataLoader" do
     end
   end
 
+  describe "branch coverage: discounts_by_type with unknown type" do
+    it "returns empty array for unknown discount type" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      result = loader.discounts_by_type("completely_unknown_type")
+      expect(result).to eq([])
+    end
+  end
+
+  describe "branch coverage: line_item_discounts with nil type" do
+    it "handles discounts where type is nil (safe navigation)" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      # Inject a discount with nil type to exercise the &.start_with? branch
+      allow(loader).to receive(:discounts).and_return([
+                                                        { "name" => "No Type Discount", "type" => nil },
+                                                        { "name" => "Valid", "type" => "line_item_percentage" },
+                                                      ])
+
+      result = loader.line_item_discounts
+      expect(result.size).to eq(1)
+      expect(result.first["name"]).to eq("Valid")
+    end
+  end
+
+  describe "branch coverage: find_coupon and active_coupon_codes when coupons missing" do
+    it "find_coupon returns nil when coupon_codes file is missing" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :nonexistent)
+
+      # coupon_codes rescues Error and returns [], so find_coupon returns nil
+      expect(loader.find_coupon("ANYTHING")).to be_nil
+    end
+
+    it "active_coupon_codes returns empty when coupon_codes file is missing" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :nonexistent)
+
+      expect(loader.active_coupon_codes).to eq([])
+    end
+  end
+
+  describe "branch coverage: DB query fallbacks" do
+    before do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(true)
+    end
+
+    it "categories_from_db falls back to JSON when business type not found" do
+      bt_class = class_double(SquareSandboxSimulator::Models::BusinessType).as_stubbed_const
+      allow(bt_class).to receive(:find_by).and_return(nil)
+
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+      categories = loader.categories
+      expect(categories).to be_an(Array)
+      expect(categories).not_to be_empty
+    end
+
+    it "items_from_db falls back to JSON when business type not found" do
+      bt_class = class_double(SquareSandboxSimulator::Models::BusinessType).as_stubbed_const
+      allow(bt_class).to receive(:find_by).and_return(nil)
+
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+      items = loader.items
+      expect(items).to be_an(Array)
+      expect(items).not_to be_empty
+    end
+
+    it "category_tax_mapping_from_db falls back to JSON when business type not found" do
+      bt_class = class_double(SquareSandboxSimulator::Models::BusinessType).as_stubbed_const
+      allow(bt_class).to receive(:find_by).and_return(nil)
+
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+      mapping = loader.category_tax_mapping
+      expect(mapping).to be_a(Hash)
+      expect(mapping).not_to be_empty
+    end
+
+    it "category_tax_mapping_from_db falls back to JSON when mapping is empty" do
+      bt_class = class_double(SquareSandboxSimulator::Models::BusinessType).as_stubbed_const
+      fake_bt = double("business_type")
+      allow(bt_class).to receive(:find_by).and_return(fake_bt)
+
+      # categories returns a relation with no tax_group data
+      fake_categories = double("categories_relation")
+      allow(fake_bt).to receive(:categories).and_return(fake_categories)
+      allow(fake_categories).to receive_messages(where: fake_categories, not: fake_categories)
+      allow(fake_categories).to receive(:find_each) # yields nothing -> empty mapping
+
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+      mapping = loader.category_tax_mapping
+      expect(mapping).to be_a(Hash)
+      expect(mapping).not_to be_empty
+    end
+  end
+
+  describe "branch coverage: items_from_db optional fields" do
+    before do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(true)
+    end
+
+    it "includes optional fields (sku, variants, unit, metadata) when present" do
+      bt_class = class_double(SquareSandboxSimulator::Models::BusinessType).as_stubbed_const
+      item_class = class_double(SquareSandboxSimulator::Models::Item).as_stubbed_const
+
+      fake_bt = double("business_type")
+      allow(bt_class).to receive(:find_by).and_return(fake_bt)
+
+      fake_category = double("category", name: "Appetizers")
+      fake_item = double("item",
+                         name: "Wings",
+                         price: 1299,
+                         category: fake_category,
+                         sku: "SKU001",
+                         variants: [{ "name" => "Large" }],
+                         unit: "each",
+                         metadata: { "spicy" => true })
+      allow(fake_item).to receive_messages(sku: "SKU001", variants: [{ "name" => "Large" }], unit: "each", metadata: { "spicy" => true })
+
+      fake_relation = double("item_relation")
+      allow(item_class).to receive(:active).and_return(fake_relation)
+      allow(fake_relation).to receive_messages(for_business_type: fake_relation, includes: fake_relation, order: fake_relation)
+      allow(fake_relation).to receive(:map).and_yield(fake_item).and_return([])
+
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      # We need the map to actually build the hash, so let's use a real approach
+      allow(fake_relation).to receive(:map) do |&block|
+        [block.call(fake_item)]
+      end
+
+      items = loader.items
+      expect(items.first["sku"]).to eq("SKU001")
+    end
+
+    it "omits optional fields when not present" do
+      bt_class = class_double(SquareSandboxSimulator::Models::BusinessType).as_stubbed_const
+      item_class = class_double(SquareSandboxSimulator::Models::Item).as_stubbed_const
+
+      fake_bt = double("business_type")
+      allow(bt_class).to receive(:find_by).and_return(fake_bt)
+
+      fake_category = double("category", name: "Appetizers")
+      fake_item = double("item",
+                         name: "Wings",
+                         price: 1299,
+                         category: fake_category,
+                         sku: nil,
+                         variants: nil,
+                         unit: nil,
+                         metadata: nil)
+
+      fake_relation = double("item_relation")
+      allow(item_class).to receive(:active).and_return(fake_relation)
+      allow(fake_relation).to receive_messages(for_business_type: fake_relation, includes: fake_relation, order: fake_relation)
+      allow(fake_relation).to receive(:map) do |&block|
+        [block.call(fake_item)]
+      end
+
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+      items = loader.items
+      expect(items.first).not_to have_key("sku")
+      expect(items.first).not_to have_key("variants")
+      expect(items.first).not_to have_key("unit")
+      expect(items.first).not_to have_key("metadata")
+    end
+  end
+
+  describe "branch coverage: load_json memoization" do
+    it "memoizes items across multiple calls" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      first = loader.items
+      second = loader.items
+      expect(first).to equal(second)
+    end
+
+    it "memoizes discounts across multiple calls" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      first = loader.discounts
+      second = loader.discounts
+      expect(first).to equal(second)
+    end
+
+    it "memoizes tenders across multiple calls" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      first = loader.tenders
+      second = loader.tenders
+      expect(first).to equal(second)
+    end
+
+    it "memoizes tax_rates across multiple calls" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      first = loader.tax_rates
+      second = loader.tax_rates
+      expect(first).to equal(second)
+    end
+
+    it "memoizes category_tax_mapping across multiple calls" do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+
+      first = loader.category_tax_mapping
+      second = loader.category_tax_mapping
+      expect(first).to equal(second)
+    end
+  end
+
+  describe "branch coverage: categories_from_db with business type found" do
+    before do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(true)
+    end
+
+    it "returns categories from DB when business type exists" do
+      bt_class = class_double(SquareSandboxSimulator::Models::BusinessType).as_stubbed_const
+
+      fake_bt = double("business_type")
+      allow(bt_class).to receive(:find_by).and_return(fake_bt)
+
+      fake_category = double("category", name: "Appetizers", sort_order: 1, description: "Starters")
+      fake_categories = double("categories_relation")
+      allow(fake_bt).to receive(:categories).and_return(fake_categories)
+      allow(fake_categories).to receive(:sorted).and_return([fake_category])
+
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+      categories = loader.categories
+
+      expect(categories).to eq([{ "name" => "Appetizers", "sort_order" => 1, "description" => "Starters" }])
+    end
+  end
+
+  describe "branch coverage: category_tax_mapping_from_db with non-empty mapping" do
+    before do
+      allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(true)
+    end
+
+    it "returns DB mapping when categories have tax_group data" do
+      bt_class = class_double(SquareSandboxSimulator::Models::BusinessType).as_stubbed_const
+
+      fake_bt = double("business_type")
+      allow(bt_class).to receive(:find_by).and_return(fake_bt)
+
+      fake_category = double("category", name: "Appetizers", tax_group: "food_tax")
+      fake_categories = double("categories_relation")
+      allow(fake_bt).to receive(:categories).and_return(fake_categories)
+      allow(fake_categories).to receive_messages(where: fake_categories, not: fake_categories)
+      allow(fake_categories).to receive(:find_each).and_yield(fake_category)
+
+      loader = SquareSandboxSimulator::Generators::DataLoader.new(business_type: :restaurant)
+      mapping = loader.category_tax_mapping
+
+      expect(mapping).to eq({ "Appetizers" => ["food_tax"] })
+    end
+  end
+
   describe "multiple business types" do
     it "loads cafe_bakery data" do
       allow(SquareSandboxSimulator::Database).to receive(:connected?).and_return(false)

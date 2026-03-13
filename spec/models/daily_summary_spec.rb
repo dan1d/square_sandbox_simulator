@@ -82,6 +82,28 @@ RSpec.describe SquareSandboxSimulator::Models::DailySummary, :db do
       expect(summary.order_count).to eq(2)
       expect(described_class.where(merchant_id: "M1", business_date: Date.today).count).to eq(1)
     end
+
+    it "retries on RecordNotUnique and succeeds on second attempt" do
+      create(:simulated_order, :paid, square_location_id: "M1", business_date: Date.today)
+
+      call_count = 0
+      original_save = instance_method = nil
+
+      # Simulate a unique constraint violation on the first save! call only
+      allow_any_instance_of(described_class).to receive(:save!).and_wrap_original do |method, *args|
+        call_count += 1
+        if call_count == 1
+          raise ActiveRecord::RecordNotUnique, "duplicate key value violates unique constraint"
+        end
+
+        method.call(*args)
+      end
+
+      summary = described_class.generate_for!("M1", Date.today)
+
+      expect(summary).to be_persisted
+      expect(call_count).to eq(2)
+    end
   end
 
   describe "#total_revenue_dollars" do

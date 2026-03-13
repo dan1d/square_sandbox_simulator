@@ -134,6 +134,49 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
     end
   end
 
+  describe "#create_team_member with nil response" do
+    it "returns nil when response has no team_member key" do
+      stub_request(:post, "#{base_url}/team-members")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      member = service.create_team_member(given_name: "Test", family_name: "User")
+
+      expect(member).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      stub_request(:post, "#{base_url}/team-members")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      member = service.create_team_member(given_name: "Test", family_name: "User")
+
+      expect(member).to be_nil
+    end
+  end
+
+  describe "#search_team_members with nil response" do
+    it "returns empty array when response body is empty" do
+      stub_request(:post, "#{base_url}/team-members/search")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      members = service.search_team_members
+
+      expect(members).to eq([])
+    end
+  end
+
   describe "#ensure_team_members" do
     it "returns existing members when count is already met" do
       existing = Array.new(5) do |i|
@@ -212,6 +255,29 @@ RSpec.describe SquareSandboxSimulator::Services::Square::TeamService do
           body["team_member"]["given_name"] == "Jordan" &&
             body["team_member"]["family_name"] == "Server"
         }.once
+    end
+
+    it "skips nil members when create_team_member returns nil" do
+      stub_request(:post, "#{base_url}/team-members/search")
+        .to_return(
+          status: 200,
+          body: { team_members: [] }.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      # create_team_member returns nil (no "team_member" key in response)
+      stub_request(:post, "#{base_url}/team-members")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      result = service.ensure_team_members(count: 2)
+
+      # 0 existing + 0 successful creates (all nil)
+      expect(result).to eq([])
+      expect(WebMock).to have_requested(:post, "#{base_url}/team-members").times(2)
     end
 
     it "falls back to Faker for members beyond DEFAULT_TEAM_MEMBERS" do

@@ -261,6 +261,129 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CustomerService do
     end
   end
 
+  describe "#create_customer with nil response" do
+    it "returns nil when response has no customer key" do
+      stub_request(:post, "#{base_url}/customers")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      customer = service.create_customer(given_name: "Test", family_name: "User")
+
+      expect(customer).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      stub_request(:post, "#{base_url}/customers")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      customer = service.create_customer(given_name: "Test", family_name: "User")
+
+      expect(customer).to be_nil
+    end
+  end
+
+  describe "#list_customers with nil response" do
+    it "returns empty array when response is nil (empty body)" do
+      stub_request(:get, "#{base_url}/customers")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      customers = service.list_customers
+
+      expect(customers).to eq([])
+    end
+  end
+
+  describe "#get_customer with nil response" do
+    it "returns nil when response has no customer key" do
+      stub_request(:get, "#{base_url}/customers/CUST_EMPTY")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      customer = service.get_customer("CUST_EMPTY")
+
+      expect(customer).to be_nil
+    end
+
+    it "returns nil when response body is empty" do
+      stub_request(:get, "#{base_url}/customers/CUST_NIL")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      customer = service.get_customer("CUST_NIL")
+
+      expect(customer).to be_nil
+    end
+  end
+
+  describe "#ensure_customers with Faker fallback" do
+    it "uses Faker for customers beyond DEFAULT_CUSTOMERS list" do
+      existing = Array.new(20) do |i|
+        { "id" => "CUST_#{i}", "given_name" => "Existing#{i}" }
+      end
+
+      stub_request(:get, "#{base_url}/customers")
+        .to_return(
+          status: 200,
+          body: { customers: existing }.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      stub_request(:post, "#{base_url}/customers")
+        .to_return(
+          status: 200,
+          body: { customer: { id: "CUST_FAKER", given_name: "Faker" } }.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      result = service.ensure_customers(count: 21)
+
+      expect(result.size).to eq(21)
+      expect(WebMock).to have_requested(:post, "#{base_url}/customers").once
+    end
+  end
+
+  describe "#ensure_customers when create_customer returns nil" do
+    it "skips nil customers and does not add them to the result" do
+      stub_request(:get, "#{base_url}/customers")
+        .to_return(
+          status: 200,
+          body: { customers: [] }.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      # create_customer returns nil (no "customer" key in response)
+      stub_request(:post, "#{base_url}/customers")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      result = service.ensure_customers(count: 2)
+
+      # 0 existing + 0 successful creates (all nil)
+      expect(result).to eq([])
+      expect(WebMock).to have_requested(:post, "#{base_url}/customers").times(2)
+    end
+  end
+
   describe "#delete_customer" do
     it "deletes a customer" do
       stub_request(:delete, "#{base_url}/customers/CUST_001")

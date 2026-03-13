@@ -213,8 +213,8 @@ module SquareSandboxSimulator
       # @return [String]
       def sanitize_url(url)
         uri = URI.parse(url)
-        uri.user = "***" if uri.user
         uri.password = "***" if uri.password
+        uri.user = "***" if uri.user
         uri.to_s
       rescue URI::InvalidURIError
         url.gsub(%r{://[^@]+@}, "://***:***@")

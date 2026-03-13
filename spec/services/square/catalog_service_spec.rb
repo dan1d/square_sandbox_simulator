@@ -327,6 +327,66 @@ RSpec.describe SquareSandboxSimulator::Services::Square::CatalogService do
     end
   end
 
+  describe "#list_catalog without types" do
+    it "does not include types param when types is nil" do
+      stub_request(:get, "#{base_url}/catalog/list")
+        .to_return(
+          status: 200,
+          body: { objects: [{ type: "ITEM", id: "ITEM_001" }] }.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      objects = service.list_catalog
+
+      expect(objects.size).to eq(1)
+      expect(WebMock).to(have_requested(:get, "#{base_url}/catalog/list")
+        .with { |req| URI.parse(req.uri).query.nil? })
+    end
+  end
+
+  describe "#get_object with nil response" do
+    it "returns nil when response has no object key" do
+      stub_request(:get, "#{base_url}/catalog/object/OBJ_MISSING")
+        .to_return(
+          status: 200,
+          body: {}.to_json,
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      result = service.get_object("OBJ_MISSING")
+
+      expect(result).to be_nil
+    end
+
+    it "returns nil when response is nil (empty body)" do
+      stub_request(:get, "#{base_url}/catalog/object/OBJ_NIL")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      result = service.get_object("OBJ_NIL")
+
+      expect(result).to be_nil
+    end
+  end
+
+  describe "#list_catalog with nil response (empty body)" do
+    it "returns empty array when response is nil" do
+      stub_request(:get, "#{base_url}/catalog/list")
+        .to_return(
+          status: 200,
+          body: "",
+          headers: { "Content-Type" => "application/json" },
+        )
+
+      objects = service.list_catalog
+
+      expect(objects).to eq([])
+    end
+  end
+
   describe "#delete_all" do
     it "lists and deletes all catalog objects" do
       stub_request(:get, "#{base_url}/catalog/list")

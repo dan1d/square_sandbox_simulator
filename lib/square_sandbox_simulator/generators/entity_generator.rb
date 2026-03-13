@@ -82,7 +82,7 @@ module SquareSandboxSimulator
         categories = services.catalog.list_catalog(types: "CATEGORY")
         category_by_name = categories.each_with_object({}) do |cat, hash|
           name = cat.dig("category_data", "name")
-          hash[name&.downcase] = cat["id"] if name
+          hash[name.downcase] = cat["id"] if name
         end
 
         # Fetch existing items for idempotent matching
